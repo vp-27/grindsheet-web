@@ -1,3 +1,7 @@
+:root {
+  --app-nav-row-height: 4.5rem;
+  --app-nav-bottom-padding: max(0.75rem, env(safe-area-inset-bottom));
+}
 .app-shell {
   min-height: 100dvh;
   padding-left: env(safe-area-inset-left);
@@ -7,7 +11,10 @@
   padding-top: max(1rem, env(safe-area-inset-top));
 }
 .app-bottom-nav {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-bottom: var(--app-nav-bottom-padding);
+}
+.app-bottom-nav nav {
+  min-height: var(--app-nav-row-height);
 }
 .app-bottom-nav a {
   min-height: 48px;
@@ -121,6 +128,90 @@
 }
 .exercise-sheet[data-state] {
   animation: none;
+}
+.exercise-sheet-nav-overlay[data-state] {
+  bottom: calc(var(--app-nav-row-height) + var(--app-nav-bottom-padding));
+  background: rgb(0 0 0 / 0.5);
+}
+.app-dialog.exercise-sheet--nav {
+  bottom: calc(
+    var(--keyboard-inset, 0px) + var(--app-nav-bottom-padding) +
+      var(--app-nav-row-height) + 0.5rem
+  );
+  max-height: none;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.exercise-sheet--nav .exercise-sheet-panel {
+  max-height: calc(
+    var(--visual-viewport-height, 100dvh) - var(--app-nav-row-height) -
+      var(--app-nav-bottom-padding) - env(safe-area-inset-top) - 1rem
+  );
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 1.5rem 1.5rem 1rem 1rem;
+  background: hsl(var(--card));
+  box-shadow: 0 -8px 32px rgb(0 0 0 / 0.15);
+  animation: exercise-sheet-rise 220ms ease-out;
+}
+.exercise-nav-toggle-slot {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  height: var(--app-nav-row-height);
+  display: grid;
+  place-items: center;
+  transform: translateX(-50%);
+}
+.exercise-nav-toggle {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: #14b8a6;
+  color: white;
+  box-shadow: 0 8px 24px rgb(20 184 166 / 0.25);
+  transition: transform 150ms ease;
+}
+.exercise-nav-toggle:active {
+  transform: scale(0.95);
+}
+.exercise-nav-toggle:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+.exercise-nav-trigger[data-state="open"] {
+  visibility: hidden;
+}
+.exercise-nav-close {
+  background: #ef4444;
+  box-shadow: 0 8px 24px rgb(239 68 68 / 0.25);
+  animation: exercise-toggle-red 220ms ease-out;
+}
+.exercise-nav-close svg {
+  transform: rotate(45deg);
+  animation: exercise-toggle-cross 220ms ease-out;
+}
+@keyframes exercise-sheet-rise {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+@keyframes exercise-toggle-red {
+  from {
+    background: #14b8a6;
+  }
+}
+@keyframes exercise-toggle-cross {
+  from {
+    transform: rotate(0);
+  }
 }
 .exercise-sheet form {
   padding: 0 1.5rem 1.5rem;

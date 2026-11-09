@@ -2,7 +2,7 @@ import AddExerciseModal from "@/components/AddExerciseModal";
 import { useAuth } from "@/context/AuthContext";
 import { useTournamentRanking } from "@/hooks/useTournamentRanking";
 import { cn } from "@/lib/utils";
-import { Award, Crown, Medal, Plus } from "lucide-react";
+import { Award, Crown, Medal } from "lucide-react";
 import React, { memo, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 // Heroicons imports - outline versions
@@ -242,22 +242,16 @@ const Layout: React.FC<LayoutProps> = ({
           <div className="flex-1 flex justify-center items-center">
             {profileNavLink}
           </div>
-          {/* Absolutely positioned AddExerciseButton for precise centering */}
+          {/* Keep the logging toggle centered in the bottom bar. */}
           <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2">
-            <AddExerciseButton
-              isModalOpen={isAddExerciseModalOpen}
-              onOpenModal={() => setIsAddExerciseModalOpen(true)}
-              onCloseModal={() => setIsAddExerciseModalOpen(false)}
+            <AddExerciseModal
+              isOpen={isAddExerciseModalOpen}
+              onOpenChange={setIsAddExerciseModalOpen}
+              withNavToggle
             />
           </div>
         </nav>
       </div>
-
-      {/* Add Exercise Modal */}
-      <AddExerciseModal
-        isOpen={isAddExerciseModalOpen}
-        onOpenChange={setIsAddExerciseModalOpen}
-      />
     </div>
   );
 };
@@ -355,48 +349,5 @@ const ProfileNavLink = memo<{
 });
 
 ProfileNavLink.displayName = "ProfileNavLink";
-
-const AddExerciseButton: React.FC<{
-  isModalOpen: boolean;
-  onOpenModal: () => void;
-  onCloseModal: () => void;
-}> = ({ isModalOpen, onOpenModal, onCloseModal }) => {
-  const handleClick = () => {
-    if (isModalOpen) {
-      onCloseModal();
-    } else {
-      onOpenModal();
-    }
-  };
-
-  return (
-    <button
-      onClick={handleClick}
-      aria-label={isModalOpen ? "Close exercise modal" : "Add exercise"}
-      className={cn(
-        "rounded-full h-14 w-14 flex items-center justify-center transition-all duration-300 group hover:scale-105 active:scale-95 focus:outline-none",
-        isModalOpen
-          ? "bg-red-500 hover:bg-red-600 text-white shadow-2xl scale-105 shadow-red-500/25"
-          : "text-white shadow-2xl",
-      )}
-      style={
-        !isModalOpen
-          ? {
-              backgroundColor: "#14b8a6",
-              boxShadow:
-                "0 25px 50px -12px rgb(20 184 166 / 0.25), 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
-            }
-          : undefined
-      }
-    >
-      <Plus
-        className={cn(
-          "h-6 w-6 transition-all duration-300 group-hover:scale-110",
-          isModalOpen ? "rotate-45 scale-110" : "group-active:rotate-90",
-        )}
-      />
-    </button>
-  );
-};
 
 export default Layout;
