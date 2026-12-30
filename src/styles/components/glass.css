@@ -11,21 +11,34 @@
   padding: 1rem;
 }
 
-/* Ambient light behind the page. --ambient follows the selected category. */
+/* Ambient light behind the page. --ambient follows the category in view, and
+   registering it as a colour lets the glow blend instead of swapping. */
+@property --ambient {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ff6b35;
+}
+:root {
+  transition: --ambient 0.6s ease;
+}
 .app-shell {
   position: relative;
 }
-.app-shell::before {
+/* a stacking context keeps the glow above the body's own background */
+body {
+  position: relative;
+  isolation: isolate;
+}
+body::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;
   height: 60dvh;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60% 55% at 12% 0%, color-mix(in srgb, var(--ambient, #ff6b35) 24%, transparent), transparent 100%),
-    radial-gradient(50% 45% at 100% 8%, color-mix(in srgb, var(--ambient, #ff3d2e) 15%, transparent), transparent 100%);
-  transition: opacity 0.4s;
+    radial-gradient(60% 55% at 12% 0%, color-mix(in srgb, var(--ambient) 24%, transparent), transparent 100%),
+    radial-gradient(50% 45% at 100% 8%, color-mix(in srgb, var(--ambient) 15%, transparent), transparent 100%);
 }
 
 /* The one primary action: a solid, deep orange */
@@ -320,11 +333,12 @@
 }
 
 /* ===== Motion: things arrive rather than snap ===== */
+.app-header,
 .page-container {
-  animation: arrive 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: fade-in 0.35s ease-out;
 }
 .swap {
-  animation: arrive 0.28s ease-out;
+  animation: fade-in 0.28s ease-out;
 }
 .from-right {
   animation: from-right 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -340,8 +354,8 @@
   min-height: 0;
   overflow: hidden;
 }
-@keyframes arrive {
-  from { opacity: 0; transform: translateY(8px); }
+@keyframes fade-in {
+  from { opacity: 0; }
 }
 @keyframes from-right {
   from { opacity: 0; transform: translateX(28px); }
