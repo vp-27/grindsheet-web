@@ -1,3 +1,10 @@
+import HistoryCalendar from "@/components/history/HistoryCalendar";
+import EditLogDialog from "@/components/log/EditLogDialog";
+import { startOfDay } from "@/lib/strength-trend";
+import {
+  getCategoryColors,
+  getCategoryKeyByName,
+} from "@/utils/categoryColors";
 import ExerciseLogCard from "@/components/ExerciseLogCard";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
@@ -32,8 +39,9 @@ const History = () => {
     exerciseLogs,
     exercises,
     categories,
-    updateExerciseLog,
     deleteExerciseLog,
+    loading,
+    error,
   } = useAppContext();
   const { profile } = useAuth();
   const { toast } = useToast();
@@ -46,11 +54,8 @@ const History = () => {
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
   const [showFilters, setShowFilters] = useState(false);
 
-  // Edit dialog state
-  const [editLog, setEditLog] = useState(null);
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [editForm, setEditForm] = useState({ weight: "", note: "" });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editLog, setEditLog] = useState<ExerciseLog | null>(null);
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
   // Get category colors
   const chartColors = getCategoryChartColors();
@@ -128,6 +133,11 @@ const History = () => {
       });
     }
 
+    if (selectedDay !== null)
+      filtered = filtered.filter(
+        (log) => startOfDay(log.timestamp) === selectedDay,
+      );
+
     // Sort
     filtered.sort((a, b) => {
       const dateA = new Date(a.timestamp);
@@ -144,9 +154,25 @@ const History = () => {
     selectedCategory,
     timeFilter,
     sortOrder,
+    selectedDay,
     getCategoryForExercise,
     getExerciseName,
   ]);
+
+  const dayColors = useMemo(() => {
+    const days = new Map<number, string[]>();
+    exerciseLogs.forEach((log) => {
+      const day = startOfDay(log.timestamp);
+      const category = getCategoryForExercise(log.exerciseId);
+      const colors = days.get(day) ?? [];
+      const color = category
+        ? getCategoryColors(getCategoryKeyByName(category.name)).primary
+        : "#10b981";
+      if (!colors.includes(color)) colors.push(color);
+      days.set(day, colors);
+    });
+    return days;
+  }, [exerciseLogs, getCategoryForExercise]);
 
   // Group logs by date
   const groupedLogs = useMemo(() => {
@@ -191,68 +217,6 @@ const History = () => {
     navigate(`/exercise-detail?exercise=${exerciseId}`);
   };
 
-  // Edit dialog handlers
-  const openEditDialog = (log: ExerciseLog) => {
-    setEditLog(log);
-    setEditForm({ weight: log.weight.toString(), note: log.note || "" });
-    setEditDialogOpen(true);
-  };
-
-  const handleEditChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => {
-    const { name, value } = e.target;
-
-    if (name === "weight") {
-      if (value === "" || /^\d*\.?\d*$/.test(value)) {
-        setEditForm({ ...editForm, [name]: value });
-      }
-    } else {
-      setEditForm({ ...editForm, [name]: value });
-    }
-  };
-
-  const handleEditSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editLog) return;
-
-    const weightValue = parseFloat(editForm.weight);
-    if (!editForm.weight || isNaN(weightValue) || weightValue < 0) {
-      toast({
-        title: "Invalid weight",
-        description: "Please enter a valid weight value.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    try {
-      await updateExerciseLog({
-        ...editLog,
-        weight: weightValue,
-        note: editForm.note,
-      });
-
-      toast({
-        title: "Log updated",
-        description: "Your exercise log has been updated successfully!",
-      });
-
-      setEditDialogOpen(false);
-      setEditLog(null);
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update log. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   const handleDelete = async (logId: string) => {
     if (
       window.confirm(
@@ -281,6 +245,7 @@ const History = () => {
     setSelectedCategory("all");
     setTimeFilter("all");
     setSortOrder("newest");
+    setSelectedDay(null);
   };
 
   const hasActiveFilters =
@@ -327,6 +292,25 @@ const History = () => {
               </div>
             </div>
           </div>
+
+          {exerciseLogs.length > 0 && (
+            <HistoryCalendar
+              dayColors={dayColors}
+              selected={selectedDay}
+              onSelect={setSelectedDay}
+            />
+          )}
+          {selectedDay !== null && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="rounded-xl"
+              onClick={() => setSelectedDay(null)}
+            >
+              <X className="h-4 w-4 mr-1" />
+              Showing {format(selectedDay, "MMM d")} · show all
+            </Button>
+          )}
 
           {/* Filters Panel */}
           {showFilters && (
@@ -410,7 +394,12 @@ const History = () => {
         </div>
 
         {/* Empty State */}
-        {exerciseLogs.length === 0 && (
+        {loading && exerciseLogs.length === 0 && (
+          <p role="status" className="text-center text-muted-foreground">
+            Loading your history…
+          </p>
+        )}
+        {!loading && !error && exerciseLogs.length === 0 && (
           <Card>
             <CardContent className="p-12 text-center">
               <Activity className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
@@ -571,7 +560,7 @@ const History = () => {
                             showExerciseName={true}
                             showDate={false}
                             showTime={true}
-                            onEdit={() => openEditDialog(log)}
+                            onEdit={() => setEditLog(log)}
                             onDelete={() => handleDelete(log.id)}
                           />
                         </div>
@@ -596,89 +585,7 @@ const History = () => {
           </div>
         )}
 
-        {/* Edit Dialog */}
-        <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-          <DialogContent className="enhanced-dialog-content">
-            <form onSubmit={handleEditSubmit}>
-              <div className="enhanced-dialog-header">
-                <DialogTitle className="enhanced-dialog-title">
-                  Edit Exercise Log
-                </DialogTitle>
-                <DialogDescription className="enhanced-dialog-description">
-                  Update the weight or note for this exercise entry.
-                </DialogDescription>
-              </div>
-
-              <div className="enhanced-form-group">
-                <label htmlFor="weight" className="enhanced-label">
-                  Weight (lbs)
-                </label>
-                <input
-                  id="weight"
-                  name="weight"
-                  type="number"
-                  step="0.5"
-                  min="0"
-                  value={editForm.weight}
-                  onChange={handleEditChange}
-                  className="enhanced-input"
-                  required
-                />
-              </div>
-
-              <div className="enhanced-form-group">
-                <label htmlFor="note" className="enhanced-label">
-                  Note (optional)
-                </label>
-                <textarea
-                  id="note"
-                  name="note"
-                  value={editForm.note}
-                  onChange={handleEditChange}
-                  placeholder="Add a note about this workout..."
-                  rows={3}
-                  className="enhanced-textarea"
-                />
-              </div>
-
-              {editLog && (
-                <div className="enhanced-form-group">
-                  <label className="enhanced-label">Date & Time</label>
-                  <div className="enhanced-info-display">
-                    {format(
-                      new Date(editLog.timestamp),
-                      "EEEE, MMMM d, yyyy 'at' h:mm a",
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <div className="enhanced-dialog-footer">
-                <button
-                  type="button"
-                  onClick={() => setEditDialogOpen(false)}
-                  className="enhanced-button-secondary"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="enhanced-button-primary"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? (
-                    <div className="flex items-center gap-2">
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Updating...
-                    </div>
-                  ) : (
-                    "Update Log"
-                  )}
-                </button>
-              </div>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <EditLogDialog log={editLog} onClose={() => setEditLog(null)} />
       </div>
     </Layout>
   );

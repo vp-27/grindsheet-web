@@ -1,3 +1,4 @@
+import { setWeightUnit, useWeightUnit } from "@/hooks/useWeightUnit";
 import { createDemoData, writeDemoData } from "@/lib/demo-store";
 import Layout from "@/components/Layout";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -44,6 +45,7 @@ import {
 } from "lucide-react";
 
 const Settings: React.FC = () => {
+  const unit = useWeightUnit();
   const { user, profile, signOut, updateProfile, isDemo } = useAuth();
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
@@ -537,6 +539,32 @@ const Settings: React.FC = () => {
 
         {/* Settings Sections */}
         <div className="space-y-6">
+          <div className="apple-card p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-foreground">
+              Weight unit
+            </h3>
+            <p className="text-sm text-muted-foreground mb-4">
+              Used on this device. Your history is converted for display.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {(["lbs", "kg"] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={unit === option}
+                  onClick={() => setWeightUnit(option)}
+                  className={`h-11 rounded-xl border font-medium ${
+                    unit === option
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "border-border"
+                  }`}
+                >
+                  {option === "lbs" ? "Pounds" : "Kilograms"}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Theme Settings */}
           <div className="apple-card p-6 shadow-sm">
             <div className="flex items-center gap-3 mb-6">

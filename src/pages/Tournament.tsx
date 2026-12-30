@@ -1,3 +1,5 @@
+import { useWeightUnit } from "@/hooks/useWeightUnit";
+import { formatWeight } from "@/lib/weight";
 import Layout from "@/components/Layout";
 import TournamentRulebook from "@/components/TournamentRulebook";
 import AnimatedCounter from "@/components/ui/animated-counter";
@@ -61,6 +63,7 @@ const roastStorage = {
 };
 
 const TournamentPage: React.FC = () => {
+  const unit = useWeightUnit();
   const { profile } = useAuth();
   const { categories, exercises } = useAppContext();
 
@@ -856,8 +859,8 @@ const TournamentPage: React.FC = () => {
                                   </span>
                                   <div className="text-xs text-muted-foreground">
                                     {pr.previousBest > 0
-                                      ? `${pr.previousBest} → ${pr.weight}lbs`
-                                      : `${pr.weight}lbs (First Time)`}
+                                      ? `${formatWeight(pr.previousBest, unit)} → ${formatWeight(pr.weight, unit)} ${unit}`
+                                      : `${formatWeight(pr.weight, unit)} ${unit} (First Time)`}
                                   </div>
                                 </div>
                               </div>

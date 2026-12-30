@@ -1,3 +1,9 @@
+import StrengthSummary from "@/components/insights/StrengthSummary";
+import TrainingLoadButton from "@/components/insights/TrainingLoadButton";
+import { useWeightUnit } from "@/hooks/useWeightUnit";
+import { computeStrengthTrend, liftHistories } from "@/lib/strength-trend";
+import { formatValue, fromLbs } from "@/lib/weight";
+import { Link } from "react-router-dom";
 import ChartTooltipCard from "@/components/dashboard/ChartTooltipCard";
 import ChartWithLoader from "@/components/dashboard/ChartWithLoader";
 import Layout from "@/components/Layout";
@@ -51,12 +57,31 @@ const Dashboard = () => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [isProgressDropdownOpen, setIsProgressDropdownOpen] = useState(false);
-  const [dynamicPercentGain, setDynamicPercentGain] = useState<number | null>(
-    null,
-  ); // NEW
   const [chartTimeframe, setChartTimeframe] = useState<"2W" | "1M" | "ALL">(
     "2W",
   ); // NEW
+  const unit = useWeightUnit();
+  // Percentages are unit-independent; weights are charted in the chosen unit
+  const displayLogs = useMemo(
+    () =>
+      exerciseLogs.map((log) => ({
+        ...log,
+        weight: fromLbs(log.weight, unit),
+      })),
+    [exerciseLogs, unit],
+  );
+  const trend = useMemo(() => {
+    const start = new Date();
+    if (chartTimeframe === "2W") start.setDate(start.getDate() - 14);
+    else start.setMonth(start.getMonth() - 1);
+    const lifts = selectedCategoryId
+      ? exercises.filter((e) => e.categoryId === selectedCategoryId)
+      : exercises;
+    return computeStrengthTrend(
+      liftHistories(exerciseLogs, lifts),
+      chartTimeframe === "ALL" ? undefined : start.getTime(),
+    );
+  }, [exerciseLogs, exercises, selectedCategoryId, chartTimeframe]);
 
   // Refs and state for the animated category filter
   const [indicatorStyle, setIndicatorStyle] = useState({});
@@ -247,13 +272,13 @@ const Dashboard = () => {
             break;
         }
         return getOverallProgressChartData(
-          exerciseLogs,
+          displayLogs,
           exercises,
           categories,
           cutoffDate,
         );
       }
-      return getOverallProgressChartData(exerciseLogs, exercises, categories);
+      return getOverallProgressChartData(displayLogs, exercises, categories);
     } else {
       // Get all exercises in this category (not just those with current logs - needed for backfill)
       const categoryExercises = exercises.filter(
@@ -273,19 +298,19 @@ const Dashboard = () => {
             break;
         }
         return getExerciseProgressChartData(
-          exerciseLogs,
+          displayLogs,
           categoryExercises,
           selectedCategoryId,
           cutoffDate,
         );
       }
       return getExerciseProgressChartData(
-        exerciseLogs,
+        displayLogs,
         categoryExercises,
         selectedCategoryId,
       );
     }
-  }, [exerciseLogs, exercises, categories, selectedCategoryId, chartTimeframe]);
+  }, [displayLogs, exercises, categories, selectedCategoryId, chartTimeframe]);
 
   // Calculate progress for each exercise with sorting and search filtering
   const exerciseProgressItems = useMemo(() => {
@@ -558,33 +583,27 @@ const Dashboard = () => {
       <Layout
         title={headerTitle}
         categoryColor={selectedCategoryColor}
-        headerStreak={StreakIndicator}
+        headerStreak={
+          <div className="flex items-center gap-1">
+            <TrainingLoadButton />
+            <Link
+              to="/history"
+              className="min-h-11 flex items-center px-2"
+              aria-label={`${streak} day streak. See calendar in History`}
+            >
+              {StreakIndicator}
+            </Link>
+          </div>
+        }
       >
         <div className="relative">
           <div className="relative flex flex-col pb-6 z-10">
             {/* Progress Chart Section - Embedded in background */}
             <div className="relative -mx-4 px-4">
               {/* Show percentage gain if available - with inline chart slider */}
-              {dynamicPercentGain !== null && (
-                <div className="mb-2 flex items-center justify-between">
-                  <div
-                    className="text-2xl font-bold"
-                    style={
-                      dynamicPercentGain >= 0
-                        ? isDark
-                          ? { color: "#14b8a6" } // dark mode: brand teal
-                          : { color: "#119488" } // light mode: darkened brand teal
-                        : { color: "#ef4444" }
-                    }
-                  >
-                    {dynamicPercentGain >= 0 ? "+" : ""}
-                    <AnimatedCounter
-                      value={dynamicPercentGain}
-                      formatValue={(val) => `${val.toFixed(1)}%`}
-                      duration={600}
-                      className="tabular-nums"
-                    />
-                  </div>
+              {exerciseLogs.length > 0 && (
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <StrengthSummary trend={trend} />
                   {/* Inline chart timeframe controls */}
                   <div className="flex-shrink-0">
                     <MobileSlider
@@ -607,16 +626,15 @@ const Dashboard = () => {
                 loading={loading}
                 multiple={true}
                 categoryId={selectedCategoryId || undefined}
-                weightUnit="lbs"
+                weightUnit={unit}
                 showPercentage={!selectedCategoryId}
                 appleStyle={true}
                 blendWithBackground={true}
                 customColors={chartColors}
                 onHoverData={setChartHoverData}
-                onTimeframeChange={(tf, gain) => {
-                  setChartTimeframe(tf as "2W" | "1M" | "ALL");
-                  setDynamicPercentGain(gain);
-                }}
+                onTimeframeChange={(tf) =>
+                  setChartTimeframe(tf as "2W" | "1M" | "ALL")
+                }
                 hideTimeframeControls={true}
                 timeframe={chartTimeframe}
                 disableInternalTimeframeFilter={true} // NEW: let parent handle windowing
@@ -630,7 +648,7 @@ const Dashboard = () => {
                   <ChartTooltipCard
                     hoverData={chartHoverData}
                     showPercentage={!selectedCategoryId}
-                    weightUnit="lbs"
+                    weightUnit={unit}
                     multiple={true}
                     customColors={chartColors}
                   />
@@ -1039,7 +1057,7 @@ const Dashboard = () => {
                             <div>
                               <div className="apple-health-weight-display flex items-baseline gap-1">
                                 <AnimatedCounter
-                                  value={progress.currentWeight}
+                                  value={fromLbs(progress.currentWeight, unit)}
                                   formatValue={(val) =>
                                     val % 1 === 0
                                       ? val.toString()
@@ -1049,7 +1067,7 @@ const Dashboard = () => {
                                   className="tabular-nums"
                                 />
                                 <span className="apple-health-weight-unit">
-                                  lbs
+                                  {unit}
                                 </span>
                               </div>
                             </div>

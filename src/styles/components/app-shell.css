@@ -126,12 +126,40 @@
   min-height: 44px;
   min-width: 44px;
 }
-.exercise-sheet[data-state] {
-  animation: none;
+/* The sheet slides fully up and down. Radix waits for the animation on the
+   dialog itself before unmounting, so the content holds for the same duration
+   while the panel inside it moves. */
+.app-dialog.exercise-sheet[data-state="open"] {
+  animation: exercise-dialog-up 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.app-dialog.exercise-sheet[data-state="closed"] {
+  animation: exercise-dialog-down 320ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+/* From the nav bar only the panel moves, so it slides out from behind the bar
+   while the close button stays put. Radix waits for the dialog's own animation
+   before unmounting, so the dialog holds for the same duration. */
+.app-dialog.exercise-sheet--nav[data-state="open"] {
+  animation: exercise-sheet-hold 420ms;
+}
+.app-dialog.exercise-sheet--nav[data-state="closed"] {
+  animation: exercise-sheet-leave 320ms;
+}
+.exercise-sheet--nav .exercise-sheet-clip {
+  overflow: hidden;
+  /* room for the panel's shadow inside the clip */
+  margin: -2rem -1rem 0;
+  padding: 2rem 1rem 0;
+}
+.exercise-sheet--nav[data-state="open"] .exercise-sheet-panel {
+  animation: exercise-sheet-up 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.exercise-sheet--nav[data-state="closed"] .exercise-sheet-panel {
+  animation: exercise-sheet-down 320ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 .exercise-sheet-nav-overlay[data-state] {
   bottom: calc(var(--app-nav-row-height) + var(--app-nav-bottom-padding));
   background: rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(4px);
 }
 .app-dialog.exercise-sheet--nav {
   bottom: calc(
@@ -156,7 +184,6 @@
   border-radius: 1.5rem 1.5rem 1rem 1rem;
   background: hsl(var(--card));
   box-shadow: 0 -8px 32px rgb(0 0 0 / 0.15);
-  animation: exercise-sheet-rise 220ms ease-out;
 }
 .exercise-nav-toggle-slot {
   position: absolute;
@@ -197,10 +224,34 @@
   transform: rotate(45deg);
   animation: exercise-toggle-cross 220ms ease-out;
 }
-@keyframes exercise-sheet-rise {
+@keyframes exercise-sheet-up {
   from {
-    transform: translateY(12px);
-    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+@keyframes exercise-sheet-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes exercise-sheet-hold {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes exercise-sheet-leave {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes exercise-dialog-up {
+  from {
+    transform: translate(-50%, 110%);
+  }
+}
+@keyframes exercise-dialog-down {
+  to {
+    transform: translate(-50%, 110%);
   }
 }
 @keyframes exercise-toggle-red {

@@ -1,3 +1,5 @@
+import { useWeightUnit } from "@/hooks/useWeightUnit";
+import { formatValue, formatWeight, fromLbs } from "@/lib/weight";
 import Layout from "@/components/Layout";
 import AnimatedCounter from "@/components/ui/animated-counter";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -57,6 +59,7 @@ interface SoloPRChallenge {
 }
 // Internal component for use within Tournament tab
 export const PRRecordsContent: React.FC = () => {
+  const unit = useWeightUnit();
   const { profile } = useAuth();
   const { isDark } = useTheme();
   const { categories, exercises } = useAppContext();
@@ -592,10 +595,10 @@ export const PRRecordsContent: React.FC = () => {
                       </Avatar>
                       <div className="text-sm">
                         <div className="text-muted-foreground">
-                          Your best: {challenge.userBest || 0} lbs
+                          Your best: {formatWeight(challenge.userBest || 0, unit)} {unit}
                         </div>
                         <div className="text-xs text-orange-600 dark:text-orange-400 font-medium">
-                          Need +{challenge.deficit} lbs to beat
+                          Need +{formatWeight(challenge.deficit, unit)} {unit} to beat
                         </div>
                       </div>
                     </div>
@@ -610,7 +613,7 @@ export const PRRecordsContent: React.FC = () => {
                           className="tabular-nums"
                         />
                       </div>
-                      <p className="apple-health-weight-unit">lbs PR</p>
+                      <p className="apple-health-weight-unit">{unit} PR</p>
                     </div>
                   </div>
                 </div>
@@ -764,13 +767,13 @@ export const PRRecordsContent: React.FC = () => {
           <div className="text-right">
             <div className="apple-health-weight-display">
               <AnimatedCounter
-                value={entry.value > 0 ? entry.value : 0}
-                formatValue={(val) => val.toString()}
+                value={entry.value > 0 ? fromLbs(entry.value, unit) : 0}
+                formatValue={formatValue}
                 duration={600}
                 className="tabular-nums"
               />
             </div>
-            <p className="apple-health-weight-unit">lbs</p>
+            <p className="apple-health-weight-unit">{unit}</p>
             {isTie && (
               <div className="text-xs text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1 justify-end mt-1">
                 <Star className="h-3 w-3" />

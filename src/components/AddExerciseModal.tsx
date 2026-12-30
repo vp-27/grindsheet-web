@@ -29,6 +29,16 @@ import {
   getCategoryKeyByName,
 } from "@/utils/categoryColors";
 import { Plus } from "lucide-react";
+import SetsRepsFields, {
+  MAX_REPS,
+  MAX_SETS,
+  parseCount,
+} from "@/components/log/SetsRepsFields";
+import WorkoutReview from "@/components/log/WorkoutReview";
+import { useWeightUnit } from "@/hooks/useWeightUnit";
+import { editableWeight, formatWeight, toLbs } from "@/lib/weight";
+import { recommendExercises } from "@/lib/workout/history";
+import { classifyInput } from "@/lib/workout/parser";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
 interface AddExerciseModalProps {
@@ -46,15 +56,27 @@ const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
   preselectedCategoryId,
   withNavToggle = false,
 }) => {
-  const { categories, exercises, addExerciseLog } = useAppContext();
+  const {
+    categories,
+    exercises,
+    exerciseLogs,
+    addExerciseLog,
+    addExerciseLogs,
+    loading,
+  } = useAppContext();
+  const unit = useWeightUnit();
   const { profile } = useAuth();
   const { toast } = useToast();
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const dragStart = useRef<number | null>(null);
 
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
   const [selectedExerciseId, setSelectedExerciseId] = useState<string>("");
   const [weight, setWeight] = useState<string>("");
   const [note, setNote] = useState<string>("");
+  const [sets, setSets] = useState("");
+  const [reps, setReps] = useState("");
+  const [input, setInput] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Modal states for adding new categories/exercises
@@ -79,6 +101,9 @@ const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
       setSelectedExerciseId("");
       setWeight("");
       setNote("");
+      setSets("");
+      setReps("");
+      setInput("");
     } else {
       setSelectedCategoryId(preselectedCategoryId || "");
       setSelectedExerciseId(""); // Set exercise after category
@@ -128,9 +153,44 @@ const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
       ...newExercise,
       categoryId: newExercise.category_id,
     };
-    setLocalExercises((prev) => [...prev, exerciseWithCategoryId]);
+    setLocalExercises((prev) => [
+      ...prev.filter((e) => e.id !== newExercise.id),
+      exerciseWithCategoryId,
+    ]);
+    setSelectedCategoryId(newExercise.category_id ?? "");
     setSelectedExerciseId(newExercise.id);
     setIsAddExerciseOpen(false);
+  };
+
+  const kind = classifyInput(input);
+  const pickExercise = (id: string) => {
+    const exercise = localExercises.find((e) => e.id === id);
+    if (!exercise) return;
+    setSelectedCategoryId(exercise.categoryId);
+    setSelectedExerciseId(id);
+    setInput("");
+  };
+  // Search results while typing words, otherwise likely next exercises
+  const chips =
+    kind === "search"
+      ? localExercises
+          .filter((e) =>
+            e.name.toLowerCase().includes(input.trim().toLowerCase()),
+          )
+          .slice(0, 6)
+          .map((e) => e.id)
+      : recommendExercises(
+          exerciseLogs,
+          localExercises.map((e) => e.id),
+        );
+  const lastLog = exerciseLogs.find(
+    (log) => log.exerciseId === selectedExerciseId,
+  );
+  const useLast = () => {
+    if (!lastLog) return;
+    setWeight(editableWeight(lastLog.weight, unit));
+    setSets(lastLog.sets ? String(lastLog.sets) : "");
+    setReps(lastLog.reps ? String(lastLog.reps) : "");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -160,9 +220,10 @@ const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
       await addExerciseLog({
         userId: profile?.id || "",
         exerciseId: selectedExerciseId,
-        weight: weightValue,
+        weight: toLbs(weightValue, unit),
         note: note,
-        weightUnit: "lbs",
+        sets: parseCount(sets, MAX_SETS),
+        reps: parseCount(reps, MAX_REPS),
       });
 
       mobileToast.exerciseLogged();
@@ -207,9 +268,29 @@ const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
             headingRef.current?.focus({ preventScroll: true });
           }}
         >
-          <div className="exercise-sheet-panel">
-            {/* Handle bar for visual feedback and swipe area */}
-            <div className="flex justify-center pt-3 pb-2 cursor-grab active:cursor-grabbing">
+          <div className="exercise-sheet-clip">
+          <div
+            className="exercise-sheet-panel"
+           
+            style={
+              categoryColors
+                ? { boxShadow: `0 -8px 32px ${categoryColors.primary}30` }
+                : undefined
+            }
+          >
+            {/* Handle bar: drag it down to dismiss */}
+            <div
+              className="flex justify-center pt-3 pb-2 cursor-grab active:cursor-grabbing touch-none"
+              onPointerDown={(e) => {
+                dragStart.current = e.clientY;
+                e.currentTarget.setPointerCapture(e.pointerId);
+              }}
+              onPointerUp={(e) => {
+                if (dragStart.current !== null && e.clientY - dragStart.current > 60)
+                  onOpenChange(false);
+                dragStart.current = null;
+              }}
+            >
               <div className="w-12 h-1 bg-muted-foreground/30 dark:bg-white/40 rounded-full" />
             </div>
 
@@ -223,12 +304,69 @@ const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
                 Log exercise
               </DialogTitle>
               <DialogDescription>
-                Track the weight you lifted and add an optional note.
+                Pick an exercise, or type your whole workout.
               </DialogDescription>
             </div>
 
+            <div className="px-6 pb-4 space-y-3">
+              <Textarea
+                aria-label="Search exercises or enter a workout"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                rows={kind === "workout" ? 3 : 1}
+                placeholder="Search, or type “bench 185x5”"
+                className="resize-none min-h-11 rounded-xl"
+              />
+              {loading && (
+                <p role="status" className="text-sm text-muted-foreground">
+                  Loading exercises…
+                </p>
+              )}
+              {kind !== "workout" && (
+                <div className="flex flex-wrap gap-2">
+                  {chips.map((id) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={id === selectedExerciseId}
+                      onClick={() => pickExercise(id)}
+                      className={cn(
+                        "rounded-full border px-3 py-1.5 text-sm",
+                        id === selectedExerciseId
+                          ? "border-primary bg-primary/10"
+                          : "border-border",
+                      )}
+                    >
+                      {localExercises.find((e) => e.id === id)?.name}
+                    </button>
+                  ))}
+                  {kind === "search" && !chips.length && (
+                    <p className="text-sm text-muted-foreground">
+                      No matching exercise. Create it with the + below.
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {kind === "workout" && (
+              <WorkoutReview
+                text={input}
+                exercises={localExercises}
+                onSave={async (logs) => {
+                  await addExerciseLogs(logs);
+                  mobileToast.exerciseLogged();
+                  onOpenChange(false);
+                }}
+              />
+            )}
+
             {/* Modal form content */}
-            <form onSubmit={handleSubmit} className="space-y-4 px-6 pb-6">
+            <form
+              onSubmit={handleSubmit}
+              hidden={kind === "workout"}
+              className="space-y-4 px-6 pb-6"
+            >
               {/* Category Selection */}
               <div className="space-y-2">
                 <Label htmlFor="category">Category</Label>
@@ -236,6 +374,8 @@ const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
                   <Select
                     value={selectedCategoryId}
                     onValueChange={(id) => {
+                      // Radix reports "" when value and options change together
+                      if (!id) return;
                       setSelectedCategoryId(id);
                       setSelectedExerciseId("");
                     }}
@@ -275,7 +415,7 @@ const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
                 <div className="flex gap-2">
                   <Select
                     value={selectedExerciseId}
-                    onValueChange={setSelectedExerciseId}
+                    onValueChange={(id) => id && setSelectedExerciseId(id)}
                     disabled={!selectedCategoryId}
                   >
                     <SelectTrigger
@@ -345,11 +485,24 @@ const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
 
               {/* Weight Input */}
               <div className="space-y-2">
-                <Label htmlFor="weight">Weight (lbs)</Label>
+                <div className="flex justify-between items-center gap-2">
+                  <Label htmlFor="weight">Weight ({unit})</Label>
+                  {lastLog && (
+                    <button
+                      type="button"
+                      onClick={useLast}
+                      className="text-xs text-muted-foreground underline underline-offset-2"
+                    >
+                      Last: {formatWeight(lastLog.weight, unit)} {unit}
+                      {lastLog.sets ? ` · ${lastLog.sets} sets` : ""}
+                      {lastLog.reps ? ` × ${lastLog.reps} reps` : ""}
+                    </button>
+                  )}
+                </div>
                 <Input
                   id="weight"
                   type="number"
-                  step="0.5"
+                  step="any"
                   min="0"
                   value={weight}
                   onChange={(e) => {
@@ -383,6 +536,14 @@ const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
                 />
               </div>
 
+              <SetsRepsFields
+                idPrefix="log"
+                sets={sets}
+                reps={reps}
+                onSets={setSets}
+                onReps={setReps}
+              />
+
               {/* Notes */}
               <div className="space-y-2">
                 <Label htmlFor="note">Notes (optional)</Label>
@@ -414,6 +575,7 @@ const AddExerciseModal: React.FC<AddExerciseModalProps> = ({
                 </Button>
               </div>
             </form>
+          </div>
           </div>
           {withNavToggle && (
             <div className="exercise-nav-toggle-slot">

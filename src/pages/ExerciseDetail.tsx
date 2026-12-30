@@ -1,3 +1,7 @@
+import type { ExerciseLog } from "@/types";
+import EditLogDialog from "@/components/log/EditLogDialog";
+import { useWeightUnit } from "@/hooks/useWeightUnit";
+import { formatValue, fromLbs } from "@/lib/weight";
 import AddExerciseModal from "@/components/AddExerciseModal";
 import ProgressChart from "@/components/dashboard/ProgressChart";
 import ExerciseLogCard from "@/components/ExerciseLogCard";
@@ -43,16 +47,17 @@ const ExerciseDetail = () => {
   // Get exerciseId from URL parameters
   const exerciseId = searchParams.get("exercise");
 
-  // Form state
-  const [weight, setWeight] = useState<string>("");
-  const [note, setNote] = useState<string>("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Edit dialog state
-  const [editLog, setEditLog] = useState(null);
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [editForm, setEditForm] = useState({ weight: "", note: "" });
-  const [isEditSubmitting, setIsEditSubmitting] = useState(false);
+  const [editLog, setEditLog] = useState<ExerciseLog | null>(null);
+  const unit = useWeightUnit();
+  // Everything shown on this page is in the preferred unit
+  const displayLogs = useMemo(
+    () =>
+      exerciseLogs.map((log) => ({
+        ...log,
+        weight: fromLbs(log.weight, unit),
+      })),
+    [exerciseLogs, unit],
+  );
 
   // Chart timeframe state - will be set intelligently based on data
   const [timeframeGain, setTimeframeGain] = useState<number | null>(null);
@@ -89,16 +94,16 @@ const ExerciseDetail = () => {
   // Calculate progress data
   const progress = useMemo(() => {
     if (!exercise) return null;
-    return calculateProgress(exerciseLogs, exercise.id, exercise);
-  }, [exerciseLogs, exercise]);
+    return calculateProgress(displayLogs, exercise.id, exercise);
+  }, [displayLogs, exercise]);
 
   // Get chart data with timeframe filtering
   const chartData = useMemo(() => {
     if (!exerciseId) return [];
     // Pass ALL data to ProgressChart and let it handle timeframe filtering internally
-    const data = getProgressChartData(exerciseLogs, exerciseId, "ALL");
+    const data = getProgressChartData(displayLogs, exerciseId, "ALL");
     return data;
-  }, [exerciseLogs, exerciseId]);
+  }, [displayLogs, exerciseId]);
 
   // Intelligently determine the best timeframe based on data distribution
   const bestTimeframe = useMemo((): "2W" | "1M" | "ALL" => {
@@ -191,124 +196,6 @@ const ExerciseDetail = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [exerciseId]);
 
-  // Handle form submission to log weight
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!weight || !exercise) {
-      toast({
-        title: "Missing information",
-        description: "Please enter a weight value.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    // Validate weight is a valid number (0 allowed for bodyweight)
-    const weightValue = parseFloat(weight);
-    if (isNaN(weightValue) || weightValue < 0) {
-      toast({
-        title: "Invalid weight",
-        description:
-          "Please enter a valid weight value (0 for bodyweight exercises).",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    try {
-      await addExerciseLog({
-        userId: profile?.id || "",
-        exerciseId: exercise.id,
-        weight: weightValue,
-        note: note,
-        weightUnit: "lbs", // Always use lbs now
-      });
-
-      toast({
-        title: "Weight logged",
-        description: "Your weight has been successfully logged!",
-      });
-
-      // Reset form
-      setWeight("");
-      setNote("");
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to log weight. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  // Edit dialog handlers
-  const openEditDialog = (log) => {
-    setEditLog(log);
-    setEditForm({ weight: log.weight.toString(), note: log.note || "" });
-    setEditDialogOpen(true);
-  };
-
-  const handleEditChange = (e) => {
-    const { name, value } = e.target;
-
-    if (name === "weight") {
-      // Only allow numeric input (including decimals)
-      if (value === "" || /^\d*\.?\d*$/.test(value)) {
-        setEditForm({ ...editForm, [name]: value });
-      }
-    } else {
-      setEditForm({ ...editForm, [name]: value });
-    }
-  };
-
-  const handleEditSubmit = async (e) => {
-    e.preventDefault();
-    if (!editLog) return;
-
-    // Validate weight is a valid number (0 allowed for bodyweight)
-    const weightValue = parseFloat(editForm.weight);
-    if (!editForm.weight || isNaN(weightValue) || weightValue < 0) {
-      toast({
-        title: "Invalid weight",
-        description:
-          "Please enter a valid weight value (0 for bodyweight exercises).",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsEditSubmitting(true);
-
-    try {
-      await updateExerciseLog({
-        ...editLog,
-        weight: weightValue,
-        note: editForm.note,
-      });
-
-      toast({
-        title: "Log updated",
-        description: "Your exercise log has been successfully updated!",
-      });
-
-      setEditDialogOpen(false);
-      setEditLog(null);
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update log. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsEditSubmitting(false);
-    }
-  };
-
   const handleDelete = async (logId) => {
     if (
       window.confirm(
@@ -363,7 +250,7 @@ const ExerciseDetail = () => {
             <ProgressChart
               data={chartData}
               exerciseId={exercise.id}
-              weightUnit="lbs"
+              weightUnit={unit}
               appleStyle={true}
               blendWithBackground={true}
               customColors={
@@ -424,9 +311,7 @@ const ExerciseDetail = () => {
                         ? chartHoverData.data.weight || 0
                         : progress?.currentWeight || 0
                     }
-                    formatValue={(val) =>
-                      val % 1 === 0 ? val.toString() : val.toFixed(1)
-                    }
+                    formatValue={formatValue}
                     duration={600}
                     className="tabular-nums"
                   />
@@ -437,14 +322,14 @@ const ExerciseDetail = () => {
                       <AnimatedCounter
                         value={chartHoverData.data.weight || 0}
                         formatValue={(val) =>
-                          `${val % 1 === 0 ? val.toString() : val.toFixed(1)} lbs`
+                          `${formatValue(val)} ${unit}`
                         }
                         duration={400}
                         className="tabular-nums"
                       />
                     </>
                   ) : (
-                    "lbs"
+                    unit
                   )}
                 </p>
               </div>
@@ -460,14 +345,12 @@ const ExerciseDetail = () => {
                 <p className="text-3xl font-bold text-foreground">
                   <AnimatedCounter
                     value={progress?.personalRecord || 0}
-                    formatValue={(val) =>
-                      val % 1 === 0 ? val.toString() : val.toFixed(1)
-                    }
+                    formatValue={formatValue}
                     duration={600}
                     className="tabular-nums"
                   />
                 </p>
-                <p className="text-sm text-muted-foreground">lbs</p>
+                <p className="text-sm text-muted-foreground">{unit}</p>
               </div>
             </div>
 
@@ -572,7 +455,7 @@ const ExerciseDetail = () => {
                     categoryColor={categoryColor}
                     showExerciseName={false}
                     showDate={true}
-                    onEdit={openEditDialog}
+                    onEdit={setEditLog}
                     onDelete={handleDelete}
                   />
                 );
@@ -591,107 +474,7 @@ const ExerciseDetail = () => {
           )}
         </div>
 
-        {/* Edit Exercise Log Dialog */}
-        <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-          <DialogContent className="enhanced-dialog-content">
-            <form onSubmit={handleEditSubmit}>
-              <div className="enhanced-dialog-header">
-                <DialogTitle className="enhanced-dialog-title">
-                  Edit Exercise Log
-                </DialogTitle>
-                <DialogDescription className="enhanced-dialog-description">
-                  Update the weight or note for this workout entry.
-                </DialogDescription>
-              </div>
-
-              <div className="enhanced-form-group">
-                <label htmlFor="edit-weight" className="enhanced-label">
-                  Weight (lbs)
-                </label>
-                <input
-                  id="edit-weight"
-                  name="weight"
-                  type="number"
-                  step="0.5"
-                  min="0"
-                  value={editForm.weight}
-                  onChange={handleEditChange}
-                  onKeyDown={(e) => {
-                    // Prevent non-numeric characters except for allowed keys
-                    if (
-                      !/[0-9.]/.test(e.key) &&
-                      ![
-                        "Backspace",
-                        "Delete",
-                        "Tab",
-                        "Escape",
-                        "Enter",
-                        "ArrowLeft",
-                        "ArrowRight",
-                        "ArrowUp",
-                        "ArrowDown",
-                      ].includes(e.key)
-                    ) {
-                      e.preventDefault();
-                    }
-                  }}
-                  className="enhanced-input"
-                  required
-                />
-              </div>
-
-              <div className="enhanced-form-group">
-                <label htmlFor="edit-note" className="enhanced-label">
-                  Note (optional)
-                </label>
-                <textarea
-                  id="edit-note"
-                  name="note"
-                  value={editForm.note}
-                  onChange={handleEditChange}
-                  placeholder="Add a note about this workout..."
-                  rows={3}
-                  className="enhanced-textarea"
-                />
-              </div>
-
-              <div className="enhanced-form-group">
-                <label className="enhanced-label">Date & Time</label>
-                <div className="enhanced-info-display">
-                  {editLog &&
-                    format(
-                      new Date(editLog.timestamp),
-                      "EEEE, MMMM d, yyyy 'at' h:mm a",
-                    )}
-                </div>
-              </div>
-
-              <div className="enhanced-dialog-footer">
-                <button
-                  type="button"
-                  onClick={() => setEditDialogOpen(false)}
-                  className="enhanced-button-secondary"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="enhanced-button-primary"
-                  disabled={isEditSubmitting}
-                >
-                  {isEditSubmitting ? (
-                    <div className="flex items-center gap-2">
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Updating...
-                    </div>
-                  ) : (
-                    "Update Log"
-                  )}
-                </button>
-              </div>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <EditLogDialog log={editLog} onClose={() => setEditLog(null)} />
       </div>
     </Layout>
   );

@@ -4,6 +4,8 @@ import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Clock, Pencil, Trash2, X } from "lucide-react";
 import AnimatedCounter from "@/components/ui/animated-counter";
+import { useWeightUnit } from "@/hooks/useWeightUnit";
+import { formatValue, fromLbs } from "@/lib/weight";
 
 interface ExerciseLogCardProps {
   log: ExerciseLog;
@@ -27,6 +29,13 @@ const ExerciseLogCard: React.FC<ExerciseLogCardProps> = ({
   onEdit,
   onDelete,
 }) => {
+  const unit = useWeightUnit();
+  const setsReps = [
+    log.sets ? `${log.sets} sets` : null,
+    log.reps ? `${log.reps} reps` : null,
+  ]
+    .filter(Boolean)
+    .join(" × ");
   // Convert hex color to category class name
   const getCategoryClass = (color: string) => {
     const colorMap: Record<string, string> = {
@@ -109,15 +118,16 @@ const ExerciseLogCard: React.FC<ExerciseLogCardProps> = ({
         <div>
           <div className="apple-health-weight-display">
             <AnimatedCounter
-              value={log.weight}
-              formatValue={(val) =>
-                val % 1 === 0 ? val.toString() : val.toFixed(1)
-              }
+              value={fromLbs(log.weight, unit)}
+              formatValue={formatValue}
               duration={600}
               className="tabular-nums"
             />
           </div>
-          <p className="apple-health-weight-unit">lbs</p>
+          <p className="apple-health-weight-unit">
+            {unit}
+            {setsReps && ` · ${setsReps}`}
+          </p>
         </div>
 
         {/* Progress indicator space - could be extended later */}
