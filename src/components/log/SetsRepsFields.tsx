@@ -15,27 +15,31 @@ export default function SetsRepsFields({
   reps,
   onSets,
   onReps,
+  setsPlaceholder,
+  repsPlaceholder,
 }: {
   idPrefix: string;
   sets: string;
   reps: string;
   onSets: (value: string) => void;
   onReps: (value: string) => void;
+  setsPlaceholder?: string;
+  repsPlaceholder?: string;
 }) {
   const fields = [
-    ["sets", "Sets", sets, onSets, 2],
-    ["reps", "Reps", reps, onReps, 3],
+    ["sets", "Sets", sets, onSets, 2, setsPlaceholder],
+    ["reps", "Reps", reps, onReps, 3, repsPlaceholder],
   ] as const;
   return (
     <div className="grid grid-cols-2 gap-3">
-      {fields.map(([key, label, value, onChange, digits]) => (
+      {fields.map(([key, label, value, onChange, digits, hint]) => (
         <div key={key} className="space-y-2">
           <Label htmlFor={`${idPrefix}-${key}`}>{label}</Label>
           <Input
             id={`${idPrefix}-${key}`}
             inputMode="numeric"
             value={value}
-            placeholder="Optional"
+            placeholder={hint || "Optional"}
             maxLength={digits}
             onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))}
             className="rounded-xl h-11"

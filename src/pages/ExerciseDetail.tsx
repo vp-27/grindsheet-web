@@ -110,9 +110,9 @@ export default function ExerciseDetail() {
           <p className="apple-card p-8 text-center text-muted-foreground">Log a weight to start tracking this lift.</p>
         )}
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 divide-x divide-border/60">
           {stats.map(([label, value, suffix]) => (
-            <div key={label} className="apple-card p-4">
+            <div key={label} className="text-center py-1">
               <p className="text-xs font-bold text-muted-foreground">{label}</p>
               <p className="numeral text-3xl font-extrabold">
                 {value}

@@ -26,7 +26,8 @@ import {
   Search,
   Zap,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { format } from "date-fns";
+import { useEffect, useRef, useState } from "react";
 
 interface Prefill {
   weight: string;
@@ -396,14 +397,26 @@ function LogForm({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const color = categoryColor(category);
-  const value = Number(weight);
-  const valid = weight !== "" && Number.isFinite(value) && value >= 0;
+  // Last time's numbers are the default, shown in gray: what you see is what saves.
+  // A typed line ("bench 185x5") already says what happened, so it gets no defaults.
+  const usual = prefill ? undefined : last;
+  const usualWeight = usual ? editableWeight(usual.weight, unit) : "";
+  const usualSets = usual?.sets ? String(usual.sets) : "";
+  const usualReps = usual?.reps ? String(usual.reps) : "";
+  const shownWeight = weight || usualWeight;
+  const value = Number(shownWeight);
+  const valid = shownWeight !== "" && Number.isFinite(value) && value >= 0;
+  const saveButton = useRef<HTMLButtonElement>(null);
+  // Return saves straight away, without popping up the phone keyboard
+  useEffect(() => {
+    if (usual) saveButton.current?.focus({ preventScroll: true });
+  }, [usual]);
   const record = history.length ? Math.max(...history.map((l) => l.weight)) : null;
   const step = unit === "kg" ? 2.5 : 5;
   const plates = valid && usesBarbell(exercise.name) ? platesPerSide(value, unit) : null;
 
   const nudge = (by: number) => {
-    const base = weight === "" && last ? Number(editableWeight(last.weight, unit)) : value || 0;
+    const base = value || 0;
     setWeight(String(Math.max(0, Math.round((base + by) * 100) / 100)));
   };
 
@@ -416,10 +429,11 @@ function LogForm({
       await onSave([
         {
           exerciseId: exercise.id,
-          weight: toLbs(value, unit),
+          // an untouched default keeps the exact stored pounds
+          weight: !weight && usual ? usual.weight : toLbs(value, unit),
           note,
-          sets: parseCount(sets, MAX_SETS),
-          reps: parseCount(reps, MAX_REPS),
+          sets: parseCount(sets || usualSets, MAX_SETS),
+          reps: parseCount(reps || usualReps, MAX_REPS),
         },
       ]);
     } catch (err) {
@@ -430,34 +444,23 @@ function LogForm({
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <div className="apple-card flex items-center justify-between gap-3 p-4">
-        <div className="min-w-0">
-          <p className="truncate font-bold text-lg" style={{ color }}>{exercise.name}</p>
-          <p className="text-xs text-muted-foreground">
-            {[category, record !== null && `Best ${formatWeight(record, unit)} ${unit}`].filter(Boolean).join(" · ")}
-          </p>
-        </div>
-        {last && (
-          <button
-            type="button"
-            className="text-right rounded-xl bg-muted/60 px-3 py-1.5"
-            aria-label="Use last weight, sets and reps"
-            onClick={() => {
-              setWeight(editableWeight(last.weight, unit));
-              setSets(last.sets ? String(last.sets) : "");
-              setReps(last.reps ? String(last.reps) : "");
-            }}
-          >
-            <span className="block text-[10px] font-bold text-muted-foreground">Last · tap to use</span>
-            <span className="numeral text-sm font-bold">
-              {formatWeight(last.weight, unit)} {unit}
-              {last.reps ? ` × ${last.reps}` : ""}
-            </span>
-          </button>
-        )}
+      {/* the lift and its weight are the point of this screen, so they're set into it */}
+      <div className="text-center">
+        <p className="text-3xl font-extrabold tracking-tight break-words" style={{ color }}>
+          {exercise.name}
+        </p>
+        <p className="text-xs font-semibold text-muted-foreground">
+          {[
+            category,
+            record !== null && `Best ${formatWeight(record, unit)} ${unit}`,
+            last && `Last ${format(new Date(last.timestamp), "MMM d")}`,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
       </div>
 
-      <div className="apple-card p-4" style={{ background: `linear-gradient(160deg, ${color}26, transparent 70%)` }}>
+      <div className="py-2">
         <div className="flex items-center gap-3">
           <button type="button" aria-label={`Decrease by ${step}`} onClick={() => nudge(-step)} className="h-12 w-12 shrink-0 grid place-items-center rounded-full bg-muted/70 active:scale-95">
             <Minus className="h-5 w-5" />
@@ -468,10 +471,10 @@ function LogForm({
               id="weight"
               inputMode="decimal"
               autoComplete="off"
-              placeholder="0"
+              placeholder={usualWeight || "0"}
               value={weight}
               onChange={(e) => /^\d*\.?\d*$/.test(e.target.value) && setWeight(e.target.value)}
-              size={Math.max(1, weight.length)}
+              size={Math.max(1, (weight || usualWeight).length)}
               className="numeral bg-transparent text-center text-6xl font-extrabold outline-none min-w-[2ch] max-w-full placeholder:text-muted-foreground/40"
             />
             <span className="text-lg font-bold text-muted-foreground">{unit}</span>
@@ -487,7 +490,15 @@ function LogForm({
         )}
       </div>
 
-      <SetsRepsFields idPrefix="log" sets={sets} reps={reps} onSets={setSets} onReps={setReps} />
+      <SetsRepsFields
+        idPrefix="log"
+        sets={sets}
+        reps={reps}
+        onSets={setSets}
+        onReps={setReps}
+        setsPlaceholder={usualSets}
+        repsPlaceholder={usualReps}
+      />
       <Textarea
         aria-label="Note"
         value={note}
@@ -497,7 +508,10 @@ function LogForm({
         className="resize-none rounded-2xl text-base"
       />
       {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
-      <button type="submit" disabled={!valid || saving} className="ember w-full h-14 rounded-2xl text-lg">
+      {usual && !weight && !sets && !reps && (
+        <p className="text-center text-xs text-muted-foreground">Gray is last time. Save to repeat it, or type over it.</p>
+      )}
+      <button ref={saveButton} type="submit" disabled={!valid || saving} className="ember w-full h-14 rounded-2xl text-lg">
         {saving ? "Saving…" : "Save log"}
       </button>
     </form>
