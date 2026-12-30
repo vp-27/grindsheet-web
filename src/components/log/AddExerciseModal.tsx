@@ -91,6 +91,12 @@ export default function AddExerciseModal({
             (e.currentTarget as HTMLElement).focus();
           }}
         >
+          <Dialog.Close
+            className="sheet-handle"
+            tabIndex={-1}
+            aria-hidden
+            onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
+          />
           <Sheet preselectedExerciseId={preselectedExerciseId} close={() => onOpenChange(false)} />
         </Dialog.Content>
       </Dialog.Portal>
@@ -224,7 +230,7 @@ function Sheet({
             type="button"
             aria-label="Back"
             onClick={() => setStep({ name: "pick" })}
-            className="absolute left-3 h-10 w-10 grid place-items-center rounded-full bg-muted/60"
+            className="glass-control absolute left-3 h-10 w-10 grid place-items-center rounded-full"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -235,7 +241,7 @@ function Sheet({
             type="button"
             aria-label="Create exercise"
             onClick={() => setStep({ name: "create", text: kind === "search" ? input.trim() : "" })}
-            className="absolute right-3 h-10 w-10 grid place-items-center rounded-full bg-muted/60"
+            className="glass-control absolute right-3 h-10 w-10 grid place-items-center rounded-full"
           >
             <Plus className="h-5 w-5" />
           </button>

@@ -121,7 +121,7 @@ function EditForm({ log, onClose }: { log: ExerciseLog; onClose: () => void }) {
         </button>
         <button
           type="submit"
-          className="enhanced-button-primary"
+          className="enhanced-button-primary ember"
           disabled={saving}
         >
           {saving ? "Updating..." : "Update Log"}

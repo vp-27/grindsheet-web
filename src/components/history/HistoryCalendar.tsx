@@ -25,7 +25,7 @@ export default function HistoryCalendar({
   const days = Array.from({ length: getDaysInMonth(month) }, (_, i) =>
     new Date(month.getFullYear(), month.getMonth(), i + 1),
   );
-  const arrow = "h-10 w-10 grid place-items-center rounded-full bg-muted/60 disabled:opacity-30";
+  const arrow = "h-10 w-10 grid place-items-center rounded-full glass-control disabled:opacity-30";
 
   return (
     <section

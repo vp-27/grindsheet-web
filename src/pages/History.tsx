@@ -52,7 +52,7 @@ export default function History() {
     <Layout title="History">
       <div className="flex flex-col gap-3 pb-6">
         {!!exerciseLogs.length && <HistoryCalendar dayColors={dayColors} selected={day} onSelect={setDay} />}
-        <div className="glass flex items-center gap-2 px-4">
+        <div className="glass-control rounded-full flex items-center gap-2 px-4">
           <Search className="h-4 w-4 text-muted-foreground" aria-hidden />
           <input
             aria-label="Search history"
@@ -89,7 +89,7 @@ export default function History() {
           }
           const names = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([n]) => n);
           const kind = dayKind(names);
-          const tints = names.slice(0, 4).map((n) => `${categoryColor(n)}4d`);
+          const tints = names.slice(0, 4).map((n) => `${categoryColor(n)}59`);
           const count = new Set(logs.map((l) => l.exerciseId)).size;
           return (
             <section key={key} className="space-y-1.5 pt-2">
@@ -100,8 +100,8 @@ export default function History() {
                 </span>
                 {kind && (
                   <span
-                    className="ml-auto rounded-full px-2.5 py-1 text-xs font-bold"
-                    style={{ background: tints.length > 1 ? `linear-gradient(90deg, ${tints.join(", ")})` : tints[0] }}
+                    className="day-tag ml-auto"
+                    style={{ "--tint": `linear-gradient(100deg, ${(tints.length > 1 ? tints : [tints[0], tints[0]]).join(", ")})` } as React.CSSProperties}
                   >
                     {kind}
                   </span>

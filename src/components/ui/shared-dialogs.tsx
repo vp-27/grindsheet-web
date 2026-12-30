@@ -155,7 +155,7 @@ export const CategoryDialog: React.FC<CategoryDialogProps> = ({
             </button>
             <button
               type="submit"
-              className="enhanced-button-primary"
+              className="enhanced-button-primary ember"
               disabled={form.formState.isSubmitting}
             >
               {editingCategory ? "Update Category" : "Add Category"}
@@ -332,7 +332,7 @@ export const ExerciseDialog: React.FC<ExerciseDialogProps> = ({
             </button>
             <button
               type="submit"
-              className="enhanced-button-primary"
+              className="enhanced-button-primary ember"
               disabled={form.formState.isSubmitting}
             >
               {editingExercise ? "Update Exercise" : "Add Exercise"}

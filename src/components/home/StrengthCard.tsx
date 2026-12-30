@@ -8,6 +8,8 @@ import { format } from "date-fns";
 import { ChevronRight, Trophy, TrendingUp } from "lucide-react";
 import { useMemo, useState } from "react";
 
+const RANGE = { "2W": "Past 2 weeks", "1M": "Past month", ALL: "All time" };
+
 /** "Am I getting stronger?", for everything or one category. */
 export default function StrengthCard({
   logs,
@@ -42,7 +44,7 @@ export default function StrengthCard({
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="text-xs font-bold text-muted-foreground">
-            {scrub && point ? format(point.date, "MMM d") : "Strength"}
+            {scrub && point ? format(point.date, "MMM d") : RANGE[timeframe]}
           </p>
           <p
             className={`numeral text-5xl font-extrabold leading-tight ${

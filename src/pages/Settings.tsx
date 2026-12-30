@@ -404,7 +404,7 @@ const Settings: React.FC = () => {
   }
 
   return (
-    <Layout title="Profile">
+    <Layout title="Settings">
       {isDemo && (
         <section className="rounded-2xl border border-border bg-card p-4 mb-4">
           <h2 className="font-semibold text-sm">Your demo workspace</h2>
@@ -527,7 +527,7 @@ const Settings: React.FC = () => {
                   <div className="enhanced-dialog-footer">
                     <button
                       type="submit"
-                      className="enhanced-button-primary w-full"
+                      className="enhanced-button-primary ember w-full"
                     >
                       Save Changes
                     </button>
