@@ -58,7 +58,9 @@ export default function Layout({ children, title, categoryColor, headerActions, 
   useLayoutEffect(() => {
     const root = document.documentElement.style;
     if (categoryColor) root.setProperty("--ambient", categoryColor);
-    else root.removeProperty("--ambient");
+    return () => {
+      root.removeProperty("--ambient");
+    };
   }, [categoryColor]);
   const setOpen = (next: boolean) => {
     setInternalOpen(next);
