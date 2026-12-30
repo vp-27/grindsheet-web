@@ -1,5 +1,4 @@
-// Port of iOS TrainingLoad.swift, strength-log part only: the web has no
-// Apple Health, so cardio and watch workouts are not counted.
+// Port of the strength half of iOS TrainingLoad.swift.
 import type { ExerciseLog } from "@/types";
 import { startOfDay } from "./strength-trend";
 

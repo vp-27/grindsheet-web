@@ -70,13 +70,10 @@ export default function Layout({ children, title, categoryColor, headerActions, 
   return (
     <div className="app-shell text-foreground flex flex-col">
       {isDemo && (
-        <div className="demo-banner">
-          <div>
-            <strong>Demo mode</strong>
-            <span>Sample data · changes stay on this device</span>
-          </div>
+        <div className="demo-banner glass-control">
+          <span>Demo · sample data</span>
           <button type="button" onClick={() => void signOut()}>
-            Exit demo
+            Exit
           </button>
         </div>
       )}

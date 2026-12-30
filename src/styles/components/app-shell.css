@@ -20,27 +20,25 @@
   min-height: 48px;
 }
 .demo-banner {
+  position: relative;
+  z-index: 1;
+  align-self: center;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: max(0.5rem, env(safe-area-inset-top)) 1rem 0.5rem;
-  background: hsl(var(--brand) / 0.1);
-  border-bottom: 1px solid hsl(var(--brand) / 0.15);
-}
-.demo-banner > div {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-.demo-banner strong {
+  gap: 0.25rem;
+  margin-top: max(0.6rem, env(safe-area-inset-top));
+  padding-left: 0.9rem;
+  border-radius: 999px;
   font-size: 0.75rem;
-}
-.demo-banner span {
-  font-size: 0.65rem;
+  font-weight: 600;
   color: hsl(var(--muted-foreground));
 }
-.demo-banner button,
+.demo-banner button {
+  min-height: 36px;
+  padding: 0 0.9rem;
+  font-weight: 800;
+  color: hsl(var(--brand));
+}
 .app-error button {
   min-height: 44px;
   padding: 0.5rem 0.75rem;
@@ -52,7 +50,7 @@
   border: 1px solid hsl(var(--border));
 }
 .demo-banner + .app-header {
-  padding-top: 1rem;
+  padding-top: 0.75rem;
 }
 .app-error {
   position: relative;

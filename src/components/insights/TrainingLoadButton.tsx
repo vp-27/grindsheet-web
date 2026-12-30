@@ -35,14 +35,14 @@ export default function TrainingLoadButton() {
           type="button"
           className="header-pill numeral"
           style={{ color: load.level.color }}
-          aria-label={`Training load ${current}, ${load.level.title}`}
+          aria-label={`Strength load ${current}, ${load.level.title}`}
         >
           <TrendIcon className="h-4 w-4" aria-hidden />
           {current}
         </button>
       </DialogTrigger>
       <DialogContent className="app-dialog">
-        <DialogTitle>Training load</DialogTitle>
+        <DialogTitle>Strength load</DialogTitle>
         <DialogDescription>
           {load.level.title} · {load.trend} · last 7 days
         </DialogDescription>
@@ -101,10 +101,7 @@ export default function TrainingLoadButton() {
           </div>
         </div>
         <p className="text-xs text-muted-foreground">
-          Estimated from logged volume (weight × sets × reps, assuming 3 sets or
-          10 reps when missing), days trained and exercise variety. The web app
-          can’t read Apple Health, so cardio and watch workouts aren’t included
-          and the score can differ from the iPhone app.{" "}
+          Estimated from your lifts: volume (weight × sets × reps, assuming 3 sets or 10 reps when missing), days trained and exercise variety.{" "}
           {LOAD_LEVELS.map((l) => `${l.title} ${l.range}`).join(" · ")}
         </p>
       </DialogContent>
