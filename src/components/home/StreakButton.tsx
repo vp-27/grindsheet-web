@@ -9,7 +9,7 @@ import { startOfDay } from "@/lib/strength-trend";
 import { streakInfo } from "@/lib/streak";
 import { categoryColor } from "@/utils/categoryColors";
 import { format } from "date-fns";
-import { CalendarDays, Check, Flame } from "lucide-react";
+import { CalendarBlank as CalendarDays, Check, Fire as Flame } from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 
 /** The flame in the corner; tap for the week, like iOS. */
@@ -39,7 +39,7 @@ export default function StreakButton() {
         aria-label={`${streak} day streak. ${loggedToday ? "Trained today" : "No workout today"}`}
         className="header-pill numeral"
       >
-        <Flame className={`h-5 w-5 ${loggedToday ? "text-primary fill-primary" : "text-muted-foreground"}`} aria-hidden />
+        <Flame weight="fill" className={`h-5 w-5 ${loggedToday ? "text-primary" : "text-muted-foreground"}`} aria-hidden />
         {streak}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72 rounded-3xl p-4 space-y-3">
@@ -61,7 +61,7 @@ export default function StreakButton() {
                     trained ? "ember" : i === 6 ? "ring-2 ring-primary/60" : "bg-muted/60 text-muted-foreground"
                   }`}
                 >
-                  {trained ? <Check className="h-4 w-4" strokeWidth={3} aria-hidden /> : date.getDate()}
+                  {trained ? <Check className="h-4 w-4" weight="bold" aria-hidden /> : date.getDate()}
                 </span>
               </div>
             );

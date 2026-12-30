@@ -5,18 +5,7 @@ import { useAppContext } from "@/context/useAppContext";
 import { useCommunityData } from "@/hooks/useCommunityData";
 import { useTournamentRanking } from "@/hooks/useTournamentRanking";
 import { cn } from "@/lib/utils";
-import {
-  ClockIcon as ClockOutline,
-  Cog6ToothIcon as CogOutline,
-  HomeIcon as HomeOutline,
-  TrophyIcon as TrophyOutline,
-} from "@heroicons/react/24/outline";
-import {
-  ClockIcon,
-  Cog6ToothIcon,
-  HomeIcon,
-  TrophyIcon,
-} from "@heroicons/react/24/solid";
+import { ClockCounterClockwise, GearSix, House, Trophy } from "@phosphor-icons/react";
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
@@ -31,11 +20,11 @@ interface LayoutProps {
 }
 
 const TABS = [
-  { to: "/", label: "Home", outline: HomeOutline, solid: HomeIcon, also: [] as string[] },
-  { to: "/tournament", label: "Compete", outline: TrophyOutline, solid: TrophyIcon, also: ["/pr-records"] },
+  { to: "/", label: "Home", icon: House, also: [] as string[] },
+  { to: "/tournament", label: "Compete", icon: Trophy, also: ["/pr-records"] },
   null,
-  { to: "/history", label: "History", outline: ClockOutline, solid: ClockIcon, also: [] },
-  { to: "/settings", label: "Settings", outline: CogOutline, solid: Cog6ToothIcon, also: [] },
+  { to: "/history", label: "History", icon: ClockCounterClockwise, also: [] },
+  { to: "/settings", label: "Settings", icon: GearSix, also: [] },
 ];
 
 export default function Layout({ children, title, categoryColor, headerActions, logSheet }: LayoutProps) {
@@ -110,7 +99,7 @@ export default function Layout({ children, title, categoryColor, headerActions, 
                 </div>
               );
             const active = pathname === tab.to || tab.also.includes(pathname);
-            const Icon = active ? tab.solid : tab.outline;
+            const Icon = tab.icon;
             return (
               <Link
                 key={tab.to}
@@ -119,7 +108,7 @@ export default function Layout({ children, title, categoryColor, headerActions, 
                 className={cn("dock-tab", active && "dock-tab--active")}
               >
                 <span className="relative">
-                  <Icon className="h-6 w-6" aria-hidden />
+                  <Icon className="h-6 w-6" weight={active ? "fill" : "bold"} aria-hidden />
                   {tab.to === "/tournament" && !!rank && (
                     <span className="dock-rank">{rank}</span>
                   )}

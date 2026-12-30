@@ -6,7 +6,7 @@ import { formatWeight } from "@/lib/weight";
 import type { ExerciseLog } from "@/types";
 import { categoryColor } from "@/utils/categoryColors";
 import { format } from "date-fns";
-import { Trash2 } from "lucide-react";
+import { Trash as Trash2 } from "@phosphor-icons/react";
 import { useState } from "react";
 
 /** iOS-style log rows: tap to edit, swipe left to delete. */

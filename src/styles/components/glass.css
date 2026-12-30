@@ -322,3 +322,62 @@
 .roll > span > span {
   height: 1.15em;
 }
+
+/* ===== Motion: things arrive rather than snap ===== */
+.page-container {
+  animation: arrive 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.swap {
+  animation: arrive 0.28s ease-out;
+}
+.from-right {
+  animation: from-right 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.from-left {
+  animation: from-left 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.unroll {
+  display: grid;
+  animation: unroll 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.unroll > div {
+  min-height: 0;
+  overflow: hidden;
+}
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes from-right {
+  from { opacity: 0; transform: translateX(28px); }
+}
+@keyframes from-left {
+  from { opacity: 0; transform: translateX(-28px); }
+}
+@keyframes unroll {
+  from { grid-template-rows: 0fr; opacity: 0; }
+  to { grid-template-rows: 1fr; }
+}
+
+/* ===== Sheets are frosted: the page stays faintly there behind them ===== */
+.app-dialog,
+.log-sheet {
+  background: hsl(30 25% 98% / 0.76);
+  -webkit-backdrop-filter: blur(30px) saturate(210%);
+  backdrop-filter: blur(30px) saturate(210%);
+}
+/* over black, frost needs a lifted warm grey to read as glass at all */
+.dark .app-dialog,
+.dark .log-sheet {
+  background: hsl(20 9% 17% / 0.66);
+}
+.app-scrim,
+.log-scrim {
+  background: rgb(0 0 0 / 0.3);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+/* cards on a sheet let a little of it through */
+.app-dialog .apple-card,
+.log-sheet .apple-card {
+  background: hsl(var(--card) / 0.66);
+}

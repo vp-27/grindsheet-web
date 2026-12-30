@@ -8,7 +8,7 @@ import {
 import { useAppContext } from "@/context/useAppContext";
 import { calculateTrainingLoad, LOAD_LEVELS } from "@/lib/training-load";
 import { format } from "date-fns";
-import { Gauge } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import RollingNumber from "@/components/ui/rolling-number";
 
@@ -18,6 +18,7 @@ export default function TrainingLoadButton() {
   const [scrubbed, setScrubbed] = useState<number | null>(null);
   if (!exerciseLogs.length) return null;
   const current = Math.round(load.current);
+  const TrendIcon = { Increasing: ArrowUpRight, Steady: ArrowRight, Decreasing: ArrowDownRight }[load.trend];
   const day = scrubbed === null ? null : load.history[scrubbed];
   const scrub = (e: React.PointerEvent<HTMLDivElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
@@ -36,7 +37,7 @@ export default function TrainingLoadButton() {
           style={{ color: load.level.color }}
           aria-label={`Training load ${current}, ${load.level.title}`}
         >
-          <Gauge className="h-6 w-6" />
+          <TrendIcon className="h-4 w-4" aria-hidden />
           {current}
         </button>
       </DialogTrigger>

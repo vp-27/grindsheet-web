@@ -1,3 +1,4 @@
+import { IconContext } from "@phosphor-icons/react";
 import { lazy, Suspense, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -103,8 +104,12 @@ function AppRoutes() {
     </>
   );
 }
+// SF Symbols on iOS are medium-heavy; match that everywhere
+const ICONS = { weight: "bold" } as const;
+
 export default function App() {
   return (
+    <IconContext.Provider value={ICONS}>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter
         future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
@@ -119,5 +124,6 @@ export default function App() {
         </TooltipProvider>
       </BrowserRouter>
     </QueryClientProvider>
+    </IconContext.Provider>
   );
 }

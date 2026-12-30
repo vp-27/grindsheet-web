@@ -6,7 +6,7 @@ import TrendChart, { type TrendDatum } from "@/components/ui/trend-chart";
 import { computeStrengthTrend, liftHistories } from "@/lib/strength-trend";
 import type { Exercise, ExerciseLog } from "@/types";
 import { format } from "date-fns";
-import { ChevronRight, Trophy, TrendingUp } from "lucide-react";
+import { CaretRight as ChevronRight, Trophy, TrendUp as TrendingUp } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 
 const RANGE = { "2W": "Past 2 weeks", "1M": "Past month", ALL: "All time" };
@@ -76,7 +76,7 @@ export default function StrengthCard({
               <span><RollingNumber text={String(point.liftsUp)} /> of {point.liftsCompared} lifts up</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <Trophy className="h-4 w-4 text-amber-500" aria-hidden />
+              <Trophy weight="fill" className="h-4 w-4 text-amber-500" aria-hidden />
               <span>
                 <RollingNumber text={String(point.recordsToDate)} /> {point.recordsToDate === 1 ? "PR" : "PRs"}
                 {scrub ? " so far" : ""}

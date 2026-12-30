@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import { Pencil } from "lucide-react";
+import { PencilSimple as Pencil } from "@phosphor-icons/react";
 import { useState } from "react";
 
 const FIELDS = [

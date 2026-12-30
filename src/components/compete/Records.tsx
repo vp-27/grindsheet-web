@@ -5,7 +5,7 @@ import { liftRecords } from "@/lib/records";
 import { formatWeight } from "@/lib/weight";
 import type { ExerciseLog, User } from "@/types";
 import { categoryColor } from "@/utils/categoryColors";
-import { Crown } from "lucide-react";
+import { Crown } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -39,7 +39,7 @@ export default function Records({ logs, users, myId }: { logs: ExerciseLog[]; us
         </span>
       </h2>
       <CategoryChips categories={categories} selected={categoryId} onSelect={setCategoryId} />
-      <div className="apple-card divide-y divide-border/60">
+      <div key={categoryId ?? "all"} className="swap apple-card divide-y divide-border/60">
         {rows.slice(0, shown).map((r) => {
           const holding = r.mine !== null && r.mine >= r.weight;
           const holder = holding ? "You" : r.holders.map((u) => u.name).join(", ");
@@ -50,7 +50,7 @@ export default function Records({ logs, users, myId }: { logs: ExerciseLog[]; us
                   {r.exercise.name}
                 </span>
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  {holding && <Crown className="h-3 w-3 text-amber-500" aria-hidden />}
+                  {holding && <Crown weight="fill" className="h-3 w-3 text-amber-500" aria-hidden />}
                   <span className="truncate">{holder}</span>
                   {!holding && r.mine !== null && (
                     <span className="shrink-0">· you’re {formatWeight(r.weight - r.mine, unit)} {unit} short</span>

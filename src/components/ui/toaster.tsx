@@ -7,7 +7,7 @@ import {
   ToastTitle,
   ToastViewport,
 } from "@/components/ui/toast"
-import { CheckCircle, AlertCircle, XCircle, Info } from "lucide-react"
+import { CheckCircle, WarningCircle as AlertCircle, XCircle, Info } from "@phosphor-icons/react"
 
 export function Toaster() {
   const { toasts } = useToast()

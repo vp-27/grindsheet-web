@@ -16,16 +16,7 @@ import { makeEntries, storedNote, weightInLbs } from "@/lib/workout/review";
 import type { Exercise } from "@/types";
 import { categoryColor } from "@/utils/categoryColors";
 import * as Dialog from "@radix-ui/react-dialog";
-import {
-  ChevronLeft,
-  ChevronRight,
-  ClipboardPaste,
-  CornerDownLeft,
-  Minus,
-  Plus,
-  Search,
-  Zap,
-} from "lucide-react";
+import { CaretLeft as ChevronLeft, CaretRight as ChevronRight, ClipboardText as ClipboardPaste, ArrowElbowDownLeft as CornerDownLeft, Minus, Plus, MagnifyingGlass as Search, Lightning as Zap } from "@phosphor-icons/react";
 import { format } from "date-fns";
 import { useEffect, useRef, useState } from "react";
 

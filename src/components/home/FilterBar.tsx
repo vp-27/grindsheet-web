@@ -1,6 +1,6 @@
 import CategoryChips from "@/components/ui/category-chips";
 import type { Category } from "@/types";
-import { Search, X } from "lucide-react";
+import { MagnifyingGlass as Search, X } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 
 /** Category chips with a search button that expands over them. */

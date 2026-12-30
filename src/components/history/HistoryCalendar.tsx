@@ -1,7 +1,7 @@
 import SlidingPill from "@/components/ui/sliding-pill";
 import { startOfDay } from "@/lib/strength-trend";
 import { addMonths, format, getDay, getDaysInMonth, startOfMonth } from "date-fns";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CaretLeft as ChevronLeft, CaretRight as ChevronRight } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 
 /** Month grid set straight into the page; a dot per category trained. */
@@ -18,8 +18,10 @@ export default function HistoryCalendar({
   const swipeFrom = useRef<number | null>(null);
   const today = startOfDay(new Date());
   const isCurrentMonth = month >= startOfMonth(new Date());
+  const [slide, setSlide] = useState("");
   const go = (by: number) => {
     if (by > 0 && isCurrentMonth) return;
+    setSlide(by > 0 ? "from-right" : "from-left");
     setMonth(addMonths(month, by));
   };
   const days = Array.from({ length: getDaysInMonth(month) }, (_, i) =>
@@ -42,7 +44,7 @@ export default function HistoryCalendar({
         <button type="button" className={arrow} aria-label="Previous month" onClick={() => go(-1)}>
           <ChevronLeft className="h-5 w-5" />
         </button>
-        <h2 className="text-lg font-extrabold">{format(month, "MMMM yyyy")}</h2>
+        <h2 key={month.getTime()} className={`text-lg font-extrabold ${slide}`}>{format(month, "MMMM yyyy")}</h2>
         <button type="button" className={arrow} aria-label="Next month" disabled={isCurrentMonth} onClick={() => go(1)}>
           <ChevronRight className="h-5 w-5" />
         </button>
@@ -52,7 +54,7 @@ export default function HistoryCalendar({
           <span key={i}>{d}</span>
         ))}
       </div>
-      <div className="relative grid grid-cols-7 gap-y-1">
+      <div key={month.getTime()} className={`relative grid grid-cols-7 gap-y-1 ${slide}`}>
         <SlidingPill id="calendar" className="sliding-pill--primary !rounded-2xl" />
         {Array.from({ length: getDay(month) }, (_, i) => (
           <span key={`pad-${i}`} />

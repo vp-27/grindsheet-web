@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { setWeightUnit, useWeightUnit } from "@/hooks/useWeightUnit";
 import { createDemoData, writeDemoData } from "@/lib/demo-store";
 import { computeStrengthTrend, liftHistories } from "@/lib/strength-trend";
-import { ChevronRight, Dumbbell, Folder, LogOut, RotateCcw } from "lucide-react";
+import { CaretRight as ChevronRight, Barbell as Dumbbell, Folder, SignOut as LogOut, ArrowCounterClockwise as RotateCcw } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 
 export default function Settings() {

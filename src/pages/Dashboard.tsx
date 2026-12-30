@@ -93,7 +93,7 @@ export default function Dashboard() {
               onQuery={setQuery}
             />
 
-            <div className="apple-card divide-y divide-border/60">
+            <div key={categoryId ?? "all"} className="swap apple-card divide-y divide-border/60">
               {rows.map((lift) => (
                 <ExerciseRow key={lift.id} lift={lift} />
               ))}

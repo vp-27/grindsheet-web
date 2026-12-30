@@ -13,7 +13,7 @@ import { useWeightUnit } from "@/hooks/useWeightUnit";
 import { editableWeight, toLbs } from "@/lib/weight";
 import type { ExerciseLog } from "@/types";
 import { format } from "date-fns";
-import { ChevronRight } from "lucide-react";
+import { CaretRight as ChevronRight } from "@phosphor-icons/react";
 import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
 import SetsRepsFields, { MAX_REPS, MAX_SETS, parseCount } from "./SetsRepsFields";

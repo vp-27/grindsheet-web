@@ -20,7 +20,7 @@ import {
   getTournamentCountdown,
 } from "@/utils/tournamentUtils";
 import { format } from "date-fns";
-import { BookOpen, ChevronDown, Crown, Flame } from "lucide-react";
+import { BookOpen, CaretDown as ChevronDown, Crown, Fire as Flame } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 
 const MEDALS = ["#f5b301", "#a8adb8", "#c0763a"];
@@ -109,10 +109,10 @@ export default function TournamentPage() {
           <span className="flex-1 min-w-0">
             <span className="flex items-center gap-1.5 font-bold">
               <span className="truncate">{mine ? "You" : participant.user.name}</span>
-              {index === 0 && participant.totalPoints > 0 && <Crown className="h-4 w-4 shrink-0 text-amber-500" aria-label="Leader" />}
+              {index === 0 && participant.totalPoints > 0 && <Crown weight="fill" className="h-4 w-4 shrink-0 text-amber-500" aria-label="Leader" />}
               {streak >= 2 && (
                 <span className="flex shrink-0 items-center text-xs text-primary">
-                  <Flame className="h-3.5 w-3.5" aria-hidden />
+                  <Flame weight="fill" className="h-3.5 w-3.5" aria-hidden />
                   {streak} wks
                 </span>
               )}
@@ -131,7 +131,13 @@ export default function TournamentPage() {
             </span>
           </span>
         </button>
-        {open && <Breakdown participant={participant} onRule={(section, item) => setRule({ section, item })} />}
+        {open && (
+          <div className="unroll">
+            <div>
+              <Breakdown participant={participant} onRule={(section, item) => setRule({ section, item })} />
+            </div>
+          </div>
+        )}
       </div>
     );
   };
@@ -181,7 +187,7 @@ export default function TournamentPage() {
                 )}
               </section>
 
-              <div className="apple-card divide-y divide-border/60">
+              <div key={selected.id} className="swap apple-card divide-y divide-border/60">
                 {people.map(row)}
                 {!people.length && <p className="p-8 text-center text-muted-foreground">No participants yet.</p>}
               </div>

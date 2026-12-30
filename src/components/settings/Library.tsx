@@ -5,7 +5,7 @@ import { useAppContext } from "@/context/useAppContext";
 import { useToast } from "@/hooks/use-toast";
 import { deleteRow, getLogs } from "@/lib/app-data";
 import { categoryColor } from "@/utils/categoryColors";
-import { Lock, Plus, Trash2 } from "lucide-react";
+import { Lock, Plus, Trash as Trash2 } from "@phosphor-icons/react";
 import { useCallback, useEffect, useState } from "react";
 
 export type LibraryKind = "categories" | "exercises";

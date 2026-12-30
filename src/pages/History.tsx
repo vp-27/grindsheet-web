@@ -6,7 +6,7 @@ import { dayKind } from "@/lib/day-kind";
 import { startOfDay } from "@/lib/strength-trend";
 import { categoryColor } from "@/utils/categoryColors";
 import { format, isToday, isYesterday } from "date-fns";
-import { Search, X } from "lucide-react";
+import { MagnifyingGlass as Search, X } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 
 const dayName = (day: number) =>
@@ -80,6 +80,7 @@ export default function History() {
           </p>
         )}
 
+        <div key={day ?? "all"} className="swap flex flex-col gap-3">
         {groups.slice(0, days).map(([key, logs]) => {
           // most-trained category first
           const counts = new Map<string, number>();
@@ -111,6 +112,7 @@ export default function History() {
             </section>
           );
         })}
+        </div>
         {groups.length > days && (
           <button type="button" className="chip self-center bg-muted/60" onClick={() => setDays(days + 14)}>
             Show older
