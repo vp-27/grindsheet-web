@@ -23,8 +23,10 @@ export default function FilterBar({
   const searching = query !== null;
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) =>
-      setStuck(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+    // the row pins a little below the top edge
+    const observer = new IntersectionObserver(
+      ([entry]) => setStuck(!entry.isIntersecting && entry.boundingClientRect.top < 60),
+      { rootMargin: "-12px 0px 0px 0px" },
     );
     observer.observe(marker.current!);
     return () => observer.disconnect();
