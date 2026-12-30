@@ -38,7 +38,7 @@ export default function StrengthCard({
   const point = trend.points.find((p) => p.date === scrub?.date) ?? latest;
 
   return (
-    <section aria-label="Strength trend" className="apple-card p-4">
+    <section aria-label="Strength trend" className="pt-1 pb-2">
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="text-xs font-bold text-muted-foreground">

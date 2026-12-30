@@ -1,3 +1,4 @@
+import SlidingPill from "@/components/ui/sliding-pill";
 import { setWeightUnit, useWeightUnit } from "@/hooks/useWeightUnit";
 import { createDemoData, writeDemoData } from "@/lib/demo-store";
 import Layout from "@/components/Layout";
@@ -394,7 +395,7 @@ const Settings: React.FC = () => {
 
   if (!user || !profile) {
     return (
-      <Layout title="Profile">
+      <Layout title="Settings">
         <div className="flex justify-center items-center h-64">
           <p>Loading settings...</p>
         </div>
@@ -546,17 +547,16 @@ const Settings: React.FC = () => {
             <p className="text-sm text-muted-foreground mb-4">
               Used on this device. Your history is converted for display.
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="relative grid grid-cols-2 rounded-full bg-muted/60 p-1">
+              <SlidingPill id="unit" className="sliding-pill--primary" />
               {(["lbs", "kg"] as const).map((option) => (
                 <button
                   key={option}
                   type="button"
                   aria-pressed={unit === option}
                   onClick={() => setWeightUnit(option)}
-                  className={`h-11 rounded-xl border font-medium ${
-                    unit === option
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "border-border"
+                  className={`relative h-11 rounded-full font-semibold transition-colors ${
+                    unit === option ? "text-white" : "text-muted-foreground"
                   }`}
                 >
                   {option === "lbs" ? "Pounds" : "Kilograms"}

@@ -44,39 +44,14 @@
   transition: opacity 0.4s;
 }
 
-/* The one primary action: molten orange with a gloss on top and depth below */
+/* The one primary action: a solid, deep orange */
 .ember {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
   color: #fff;
   font-weight: 700;
-  text-shadow: 0 1px 2px rgb(110 30 0 / 0.45);
-  background: linear-gradient(160deg, #ff9a4d 0%, #ff6b35 38%, #e8461c 72%, #bd2f0e 100%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 235 215 / 0.75),
-    inset 0 -3px 8px rgb(110 25 0 / 0.45),
-    0 10px 26px -8px rgb(255 90 31 / 0.65);
-  transition: transform 0.15s ease, filter 0.15s ease;
-}
-.ember::before {
-  /* gloss: light falling on the top half */
-  content: "";
-  position: absolute;
-  inset: 0 0 50%;
-  z-index: -1;
-  background: linear-gradient(rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.05));
-}
-.ember::after {
-  /* a slow glint that crosses now and then */
-  content: "";
-  position: absolute;
-  inset: -40% auto -40% -60%;
-  width: 40%;
-  z-index: -1;
-  transform: skewX(-20deg);
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.38), transparent);
-  animation: ember-glint 6s ease-in-out infinite;
+  text-shadow: 0 1px 1px rgb(110 30 0 / 0.35);
+  background: linear-gradient(180deg, #fb6a30, #e4501d);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 8px 20px -10px rgb(228 80 29 / 0.7);
+  transition: transform 0.15s ease;
 }
 .ember:active {
   transform: scale(0.97);
@@ -87,14 +62,6 @@
   box-shadow: inset 0 0 0 1px hsl(var(--border));
   text-shadow: none;
   cursor: not-allowed;
-}
-.ember:disabled::before,
-.ember:disabled::after {
-  display: none;
-}
-@keyframes ember-glint {
-  0%, 70% { translate: 0; }
-  100% { translate: 500%; }
 }
 
 .page-title {
@@ -121,51 +88,107 @@
   color: var(--chip, hsl(var(--foreground)));
   transition: background-color 0.2s, color 0.2s;
 }
+.chip {
+  position: relative;
+}
 .chip[aria-pressed="true"] {
   color: #fff;
-  background: var(--chip, hsl(var(--primary)));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
 }
 .chip--all[aria-pressed="true"] {
   color: hsl(var(--background));
-  background: hsl(var(--foreground));
-}
-@media (prefers-reduced-motion: reduce) {
-  .ember::after { display: none; }
 }
 
-/* Floating glass tab bar */
+/* One sliding highlight, shared by every switcher */
+.sliding-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  background: var(--pill, hsl(var(--foreground)));
+  transition:
+    transform 0.42s cubic-bezier(0.3, 1.25, 0.4, 1),
+    width 0.42s cubic-bezier(0.3, 1.25, 0.4, 1),
+    background-color 0.3s,
+    opacity 0.2s;
+}
+.sliding-pill--solid {
+  background: hsl(var(--foreground));
+}
+.sliding-pill--primary {
+  background: hsl(var(--primary));
+}
+.sliding-pill--raised {
+  background: hsl(var(--card));
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
+}
+.dark .sliding-pill--raised {
+  background: rgb(255 255 255 / 0.14);
+}
+.sliding-pill--glass {
+  background: rgb(60 40 30 / 0.09);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+.dark .sliding-pill--glass {
+  background: rgb(255 255 255 / 0.13);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(255 255 255 / 0.08);
+}
+
+.header-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2.75rem;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  font-weight: 800;
+  background: hsl(var(--muted) / 0.6);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+
+/* Floating glass tab bar: see-through, with a lit rim */
 .dock {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: center;
-  padding: 0 0.35rem;
+  padding: 0 0.3rem;
   border-radius: 2rem;
-  background: rgb(255 255 255 / 0.72);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  backdrop-filter: blur(28px) saturate(190%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255), inset 0 0 0 1px rgb(60 30 10 / 0.07), 0 12px 32px -8px rgb(60 30 10 / 0.25);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.58), rgb(255 255 255 / 0.34));
+  -webkit-backdrop-filter: blur(14px) saturate(220%) brightness(1.06);
+  backdrop-filter: blur(14px) saturate(220%) brightness(1.06);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255),
+    inset 0 -1px 1px rgb(255 255 255 / 0.7),
+    inset 0 0 0 1px rgb(60 30 10 / 0.07),
+    0 12px 32px -10px rgb(60 30 10 / 0.3);
 }
 .dark .dock {
-  background: rgb(36 30 28 / 0.66);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 16px 40px -10px rgb(0 0 0 / 0.8);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.04));
+  -webkit-backdrop-filter: blur(14px) saturate(200%) brightness(0.8);
+  backdrop-filter: blur(14px) saturate(200%) brightness(0.8);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.32),
+    inset 0 -1px 1px rgb(255 255 255 / 0.14),
+    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    0 16px 40px -10px rgb(0 0 0 / 0.7);
 }
 .dock-tab {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.15rem;
   height: 3.5rem;
-  border-radius: 1.5rem;
   font-size: 0.68rem;
   font-weight: 600;
-  color: hsl(var(--muted-foreground));
-  transition: color 0.2s, background-color 0.2s;
+  color: hsl(var(--foreground) / 0.75);
+  transition: color 0.25s;
 }
 .dock-tab--active {
   color: hsl(var(--brand));
-  background: hsl(var(--primary) / 0.12);
 }
 .dock-rank {
   position: absolute;

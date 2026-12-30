@@ -1,3 +1,4 @@
+import SlidingPill from "@/components/ui/sliding-pill";
 import type { Category } from "@/types";
 import { categoryColor } from "@/utils/categoryColors";
 
@@ -16,8 +17,9 @@ export default function CategoryChips({
     <div
       role="group"
       aria-label="Category filter"
-      className="flex gap-1 overflow-x-auto scrollbar-hide"
+      className="relative flex gap-1 overflow-x-auto scrollbar-hide"
     >
+      <SlidingPill id="categories" />
       {allLabel && (
         <button
           type="button"

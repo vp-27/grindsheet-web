@@ -75,7 +75,7 @@ export default function ExerciseDetail() {
     >
       <div className="flex flex-col gap-3 pb-6">
         {current ? (
-          <section aria-label="Weight over time" className="apple-card p-4">
+          <section aria-label="Weight over time" className="pt-1 pb-2">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="text-xs font-bold text-muted-foreground">

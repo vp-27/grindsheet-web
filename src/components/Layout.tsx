@@ -1,10 +1,22 @@
+import SlidingPill from "@/components/ui/sliding-pill";
 import AddExerciseModal from "@/components/log/AddExerciseModal";
 import { useAuth } from "@/context/AuthContext";
 import { useAppContext } from "@/context/useAppContext";
 import { useCommunityData } from "@/hooks/useCommunityData";
 import { useTournamentRanking } from "@/hooks/useTournamentRanking";
 import { cn } from "@/lib/utils";
-import { History, House, Trophy, UserRound } from "lucide-react";
+import {
+  ClockIcon as ClockOutline,
+  Cog6ToothIcon as CogOutline,
+  HomeIcon as HomeOutline,
+  TrophyIcon as TrophyOutline,
+} from "@heroicons/react/24/outline";
+import {
+  ClockIcon,
+  Cog6ToothIcon,
+  HomeIcon,
+  TrophyIcon,
+} from "@heroicons/react/24/solid";
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
@@ -19,11 +31,11 @@ interface LayoutProps {
 }
 
 const TABS = [
-  { to: "/", label: "Home", icon: House, also: [] as string[] },
-  { to: "/tournament", label: "Compete", icon: Trophy, also: [] },
+  { to: "/", label: "Home", outline: HomeOutline, solid: HomeIcon, also: [] as string[] },
+  { to: "/tournament", label: "Compete", outline: TrophyOutline, solid: TrophyIcon, also: [] },
   null,
-  { to: "/history", label: "History", icon: History, also: ["/pr-records"] },
-  { to: "/settings", label: "Profile", icon: UserRound, also: [] },
+  { to: "/history", label: "History", outline: ClockOutline, solid: ClockIcon, also: ["/pr-records"] },
+  { to: "/settings", label: "Settings", outline: CogOutline, solid: Cog6ToothIcon, also: [] },
 ];
 
 export default function Layout({ children, title, categoryColor, headerActions, logSheet }: LayoutProps) {
@@ -84,6 +96,7 @@ export default function Layout({ children, title, categoryColor, headerActions, 
 
       <div className="app-bottom-nav sticky bottom-0 z-40 w-full max-w-lg mx-auto px-3 pointer-events-none">
         <nav aria-label="Main navigation" className="dock pointer-events-auto">
+          <SlidingPill id="dock" className="sliding-pill--glass" />
           {TABS.map((tab) => {
             if (!tab)
               return (
@@ -97,7 +110,7 @@ export default function Layout({ children, title, categoryColor, headerActions, 
                 </div>
               );
             const active = pathname === tab.to || tab.also.includes(pathname);
-            const Icon = tab.icon;
+            const Icon = active ? tab.solid : tab.outline;
             return (
               <Link
                 key={tab.to}
@@ -106,7 +119,7 @@ export default function Layout({ children, title, categoryColor, headerActions, 
                 className={cn("dock-tab", active && "dock-tab--active")}
               >
                 <span className="relative">
-                  <Icon className="h-6 w-6" strokeWidth={active ? 2.5 : 2} aria-hidden />
+                  <Icon className="h-6 w-6" aria-hidden />
                   {tab.to === "/tournament" && !!rank && (
                     <span className="dock-rank">{rank}</span>
                   )}

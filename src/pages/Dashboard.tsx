@@ -1,6 +1,6 @@
 import ExerciseRow, { type LiftSummary } from "@/components/home/ExerciseRow";
 import StrengthCard from "@/components/home/StrengthCard";
-import WeekCard from "@/components/home/WeekCard";
+import StreakButton from "@/components/home/StreakButton";
 import TrainingLoadButton from "@/components/insights/TrainingLoadButton";
 import Layout from "@/components/Layout";
 import CategoryChips from "@/components/ui/category-chips";
@@ -54,7 +54,12 @@ export default function Dashboard() {
     <Layout
       title={category?.name ?? "Strength"}
       categoryColor={category ? color : null}
-      headerActions={<TrainingLoadButton />}
+      headerActions={
+        <div className="flex items-center gap-2">
+          <TrainingLoadButton />
+          <StreakButton />
+        </div>
+      }
     >
       <div className="flex flex-col gap-3 pb-6">
         {loading && !exerciseLogs.length ? (
@@ -77,7 +82,6 @@ export default function Dashboard() {
             {query === null && (
               <StrengthCard logs={exerciseLogs} exercises={inView} color={color} />
             )}
-            {query === null && !categoryId && <WeekCard />}
 
             <div className="sticky-filter">
               {query === null ? (

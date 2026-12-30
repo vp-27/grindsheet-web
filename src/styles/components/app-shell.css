@@ -193,6 +193,13 @@
   display: grid;
   place-items: center;
   pointer-events: auto;
+  /* the colour swaps as the cross turns */
+  transition: background 0.25s, box-shadow 0.25s, transform 0.15s;
+  position: relative;
+}
+.log-fab.ember[data-state="open"] {
+  background: #e5383b;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 8px 20px -10px rgb(229 56 59 / 0.7);
 }
 .log-fab svg {
   width: 1.75rem;

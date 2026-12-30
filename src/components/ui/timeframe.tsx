@@ -1,3 +1,4 @@
+import SlidingPill from "@/components/ui/sliding-pill";
 export type Timeframe = "2W" | "1M" | "ALL";
 
 export function windowStart(timeframe: Timeframe) {
@@ -17,15 +18,16 @@ export default function TimeframePicker({
   onChange: (value: Timeframe) => void;
 }) {
   return (
-    <div role="group" aria-label="Time range" className="flex rounded-full bg-muted/60 p-0.5">
+    <div role="group" aria-label="Time range" className="relative flex rounded-full bg-muted/60 p-0.5">
+      <SlidingPill id="timeframe" className="sliding-pill--raised" />
       {(["2W", "1M", "ALL"] as const).map((option) => (
         <button
           key={option}
           type="button"
           aria-pressed={value === option}
           onClick={() => onChange(option)}
-          className={`min-h-9 px-3 rounded-full text-xs font-bold ${
-            value === option ? "bg-card shadow text-foreground" : "text-muted-foreground"
+          className={`relative min-h-9 px-3 rounded-full text-xs font-bold transition-colors ${
+            value === option ? "text-foreground" : "text-muted-foreground"
           }`}
         >
           {option}

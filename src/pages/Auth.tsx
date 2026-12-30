@@ -1,3 +1,4 @@
+import SlidingPill from "@/components/ui/sliding-pill";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -188,6 +189,7 @@ export default function Auth() {
           </header>
           {!recovery && mode !== "forgot" && (
             <div className="auth-switch" aria-label="Account access">
+              <SlidingPill id="auth" className="sliding-pill--raised" />
               <button
                 type="button"
                 aria-pressed={mode === "login"}
