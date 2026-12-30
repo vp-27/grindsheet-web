@@ -268,3 +268,27 @@
   opacity: 0;
   margin-bottom: -0.75rem;
 }
+
+/* Floating controls share the tab bar's glass */
+.header-pill,
+.filter-search,
+.glass-control {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.36));
+  -webkit-backdrop-filter: blur(14px) saturate(220%);
+  backdrop-filter: blur(14px) saturate(220%);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255),
+    inset 0 -1px 1px rgb(255 255 255 / 0.7),
+    inset 0 0 0 1px rgb(60 30 10 / 0.07),
+    0 8px 20px -10px rgb(60 30 10 / 0.3);
+}
+.dark .header-pill,
+.dark .filter-search,
+.dark .glass-control {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.04));
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.32),
+    inset 0 -1px 1px rgb(255 255 255 / 0.14),
+    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    0 10px 24px -12px rgb(0 0 0 / 0.7);
+}

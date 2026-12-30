@@ -18,8 +18,8 @@ export default function TimeframePicker({
   onChange: (value: Timeframe) => void;
 }) {
   return (
-    <div role="group" aria-label="Time range" className="relative flex rounded-full bg-muted/60 p-0.5">
-      <SlidingPill id="timeframe" className="sliding-pill--raised" />
+    <div role="group" aria-label="Time range" className="glass-control relative flex rounded-full p-0.5">
+      <SlidingPill id="timeframe" className="sliding-pill--glass" />
       {(["2W", "1M", "ALL"] as const).map((option) => (
         <button
           key={option}
