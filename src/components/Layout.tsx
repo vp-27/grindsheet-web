@@ -5,7 +5,7 @@ import { useAppContext } from "@/context/useAppContext";
 import { useCommunityData } from "@/hooks/useCommunityData";
 import { useTournamentRanking } from "@/hooks/useTournamentRanking";
 import { cn } from "@/lib/utils";
-import { ClockCounterClockwise, GearSix, House, Trophy } from "@phosphor-icons/react";
+import { ClockCounterClockwise, Crown, GearSix, House, Medal, Trophy } from "@phosphor-icons/react";
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
@@ -26,6 +26,25 @@ const TABS = [
   { to: "/history", label: "History", icon: ClockCounterClockwise, also: [] },
   { to: "/settings", label: "Settings", icon: GearSix, also: [] },
 ];
+
+const MEDALS = [
+  [Crown, "#f5b301"],
+  [Medal, "#a8adb8"],
+  [Medal, "#c0763a"],
+] as const;
+
+/** Where you stand this week: a crown or medal on the podium, otherwise your number. */
+function Placement({ rank }: { rank: number }) {
+  const podium = MEDALS[rank - 1];
+  const Icon = podium?.[0];
+  return (
+    <span className="dock-rank" style={podium && { color: podium[1] }}>
+      <span className="sr-only">Placed </span>
+      {Icon ? <Icon className="h-3.5 w-3.5" weight="fill" aria-hidden /> : null}
+      <span className={Icon ? "sr-only" : undefined}>#{rank}</span>
+    </span>
+  );
+}
 
 export default function Layout({ children, title, categoryColor, headerActions, logSheet }: LayoutProps) {
   const { isDemo, signOut } = useAuth();
@@ -109,9 +128,7 @@ export default function Layout({ children, title, categoryColor, headerActions, 
               >
                 <span className="relative">
                   <Icon className="h-6 w-6" weight={active ? "fill" : "bold"} aria-hidden />
-                  {tab.to === "/tournament" && !!rank && (
-                    <span className="dock-rank">{rank}</span>
-                  )}
+                  {tab.to === "/tournament" && !!rank && <Placement rank={rank} />}
                 </span>
                 {tab.label}
               </Link>
