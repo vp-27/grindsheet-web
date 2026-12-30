@@ -110,3 +110,22 @@ test("review rows preselect only confident matches and keep set detail", async (
   const [kg] = makeEntries(parseWorkout("barbell bench press 62.25kg x 5"), list, "lbs");
   assert.ok(Math.abs(weightInLbs(kg)! - 137.236) < 0.01);
 });
+
+test("plates, streaks and day names", async () => {
+  const { platesPerSide, usesBarbell } = await import("../src/lib/plates");
+  const { streakInfo } = await import("../src/lib/streak");
+  const { dayKind } = await import("../src/lib/day-kind");
+  assert.deepEqual(platesPerSide(185, "lbs"), [45, 25]);
+  assert.deepEqual(platesPerSide(62.5, "kg"), [20, 1.25]);
+  assert.equal(platesPerSide(186, "lbs"), null);
+  assert.equal(platesPerSide(45, "lbs"), null);
+  assert.equal(usesBarbell("Incline Dumbbell Press"), false);
+  const now = new Date(2026, 0, 10, 12);
+  const on = (d: number) => new Date(2026, 0, d, 9).toISOString();
+  assert.equal(streakInfo([on(10), on(9), on(8), on(6)], now).streak, 3);
+  assert.equal(streakInfo([on(9), on(8)], now).streak, 2); // today isn't over
+  assert.equal(streakInfo([on(7)], now).streak, 0);
+  assert.equal(dayKind(["Chest", "Shoulders", "Arms"]), "Push day");
+  assert.equal(dayKind(["Legs", "Core"]), "Leg day");
+  assert.equal(dayKind(["Back", "Chest"]), "Upper body");
+});

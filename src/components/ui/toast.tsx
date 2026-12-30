@@ -31,7 +31,7 @@ const toastVariants = cva(
         destructive:
           "destructive group bg-gradient-to-r from-red-50 via-red-50 to-red-100 dark:from-red-950/40 dark:via-red-950/40 dark:to-red-900/40 text-red-900 dark:text-red-100 border border-red-200/60 dark:border-red-800/60 shadow-lg shadow-red-500/15",
         success:
-          "bg-gradient-to-r from-teal-50 via-teal-50 to-teal-100 dark:from-teal-950/40 dark:via-teal-950/40 dark:to-teal-900/40 text-teal-900 dark:text-teal-100 border border-teal-200/60 dark:border-teal-800/60 shadow-lg shadow-teal-500/15",
+          "bg-gradient-to-r from-orange-50 via-orange-50 to-orange-100 dark:from-orange-950/40 dark:via-orange-950/40 dark:to-orange-900/40 text-orange-900 dark:text-orange-100 border border-orange-200/60 dark:border-orange-800/60 shadow-lg shadow-orange-500/15",
       },
     },
     defaultVariants: {

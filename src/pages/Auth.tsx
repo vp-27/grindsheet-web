@@ -291,7 +291,7 @@ export default function Auth() {
                 )}
                 <button
                   type="submit"
-                  className="auth-primary"
+                  className="auth-primary ember"
                   disabled={busy || loading || !!notice}
                 >
                   {busy ? (

@@ -69,7 +69,7 @@ export const TOURNAMENT_ICONS = {
 export const TOURNAMENT_GRADIENTS = {
   PERFORMANCE: "from-amber-600 to-orange-600",
   VOLUME: "from-blue-600 to-purple-600", 
-  BONUSES: "from-emerald-600 to-teal-600",
+  BONUSES: "from-emerald-600 to-orange-600",
   
   // Badge gradients
   [BadgeType.FIRST_PR]: "from-amber-600 to-orange-600",
@@ -77,10 +77,10 @@ export const TOURNAMENT_GRADIENTS = {
   [BadgeType.IMPROVEMENT_STAR]: "from-purple-600 to-pink-600",
   [BadgeType.WEEKEND_WARRIOR]: "from-orange-600 to-red-600",
   [BadgeType.CATEGORY_MASTER]: "from-green-600 to-emerald-600",
-  [BadgeType.NEWCOMER_BONUS]: "from-teal-600 to-cyan-600",
+  [BadgeType.NEWCOMER_BONUS]: "from-orange-600 to-cyan-600",
   [BadgeType.PERFECT_WEEK]: "from-red-600 to-pink-600",
   [BadgeType.VOLUME_CRUSHER]: "from-indigo-600 to-blue-600",
-  [BadgeType.CORE_DESTROYER]: "from-emerald-600 to-teal-600",
+  [BadgeType.CORE_DESTROYER]: "from-emerald-600 to-orange-600",
 } as const;
 
 // Helper function to get icon component

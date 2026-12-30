@@ -324,7 +324,7 @@ const TournamentRulebook: React.FC<TournamentRulebookProps> = ({ isOpen, onClose
                         data-item-name={item.name}
                         className={`flex items-start gap-2 sm:gap-3 p-3 sm:p-4 rounded-lg sm:rounded-xl border transition-all duration-500 touch-manipulation ${
                           highlightedItem === item.name 
-                            ? 'bg-teal-50/80 dark:bg-teal-950/30 border-teal-300 dark:border-teal-700 ring-2 ring-teal-400/50 scale-105' 
+                            ? 'bg-orange-50/80 dark:bg-orange-950/30 border-orange-300 dark:border-orange-700 ring-2 ring-orange-400/50 scale-105' 
                             : 'bg-white/60 dark:bg-slate-800/60 border-white/60 dark:border-slate-700/60'
                         }`}
                       >
@@ -346,7 +346,7 @@ const TournamentRulebook: React.FC<TournamentRulebookProps> = ({ isOpen, onClose
           {/* Key Badges Section */}
           <div className="space-y-3 sm:space-y-4">
             <h2 className="text-base sm:text-lg font-bold text-foreground mb-3 sm:mb-4 flex items-center gap-2">
-              <div className="w-1 h-5 sm:h-6 bg-gradient-to-b from-emerald-500 to-teal-600 rounded-full"></div>
+              <div className="w-1 h-5 sm:h-6 bg-gradient-to-b from-emerald-500 to-orange-600 rounded-full"></div>
               Achievement Badges
             </h2>
             
@@ -372,9 +372,9 @@ const TournamentRulebook: React.FC<TournamentRulebookProps> = ({ isOpen, onClose
           </div>
 
           {/* Pro Tips */}
-          <div className="bg-gradient-to-br from-emerald-50/90 via-teal-50/90 to-green-50/90 dark:from-emerald-950/30 dark:via-teal-950/30 dark:to-green-950/30 rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-emerald-200/40 dark:border-emerald-800/40">
+          <div className="bg-gradient-to-br from-emerald-50/90 via-orange-50/90 to-green-50/90 dark:from-emerald-950/30 dark:via-orange-950/30 dark:to-green-950/30 rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-emerald-200/40 dark:border-emerald-800/40">
             <div className="flex items-start gap-3 sm:gap-4">
-              <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex-shrink-0 shadow-md">
+              <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-500 to-orange-600 text-white flex-shrink-0 shadow-md">
                 <Lightbulb className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
               <div className="flex-1 min-w-0">

@@ -66,88 +66,28 @@ export const categoryColorSchemes: Record<string, CategoryColorScheme> = {
   }
 };
 
-// Success indicator color system (separate from categories)
-export const successIndicatorColors = {
-  // Brand/Action: Cool Teal
-  brand: {
-    primary: '#0d9488', // teal-600
-    light: '#ccfbf1',   // teal-100
-    text: 'text-teal-700',
-    darkText: 'text-teal-900'
-  },
-  // Positive Feedback/Progress: Use Brand Teal
-  positive: {
-    primary: '#0d9488', // teal-600 (brand color)
-    light: '#ccfbf1',   // teal-100
-    text: 'text-teal-700',
-    darkText: 'text-teal-900'
-  },
-  // Negative Feedback: Red
-  negative: {
-    primary: '#ef4444', // red-500
-    light: '#fee2e2',   // red-100
-    text: 'text-red-700',
-    darkText: 'text-red-900'
-  }
-};
+// Categories added later get a stable colour that isn't one of the six or the brand.
+const FALLBACKS = ["#06b6d4", "#84cc16", "#14b8a6", "#a16207", "#64748b", "#6366f1"];
 
-// Get category color scheme by category key (string)
-export const getCategoryColors = (categoryKey: string): CategoryColorScheme => {
-  return categoryColorSchemes[categoryKey] || {
-    primary: '#8E8E93',
-    light: '#F2F2F7',
-    gradient: 'from-gray-50 to-gray-100',
-    shadow: 'shadow-gray-200/50',
-    text: 'text-gray-700',
-    darkText: 'text-gray-900'
-  };
-};
+export const getCategoryKeyByName = (name: string) => name.trim().toLowerCase();
 
-// Get array of primary colors for charts (in legend order)
-export const getCategoryChartColors = (): string[] => [
-  categoryColorSchemes['arms'].primary,
-  categoryColorSchemes['back'].primary,
-  categoryColorSchemes['chest'].primary,
-  categoryColorSchemes['core'].primary,
-  categoryColorSchemes['legs'].primary,
-  categoryColorSchemes['shoulders'].primary
-];
-
-// Utility: get category key from name (case-insensitive)
-export const getCategoryKeyByName = (name: string): string => {
-  const map: Record<string, string> = {
-    'arms': 'arms',
-    'back': 'back',
-    'chest': 'chest',
-    'core': 'core',
-    'legs': 'legs',
-    'shoulders': 'shoulders'
-  };
-  return map[name.toLowerCase()] || 'arms';
-};
-
-// Apple-style utility classes generator
-export const generateCategoryClasses = (categoryKey: string) => {
-  const colors = getCategoryColors(categoryKey);
+export const getCategoryColors = (key: string): CategoryColorScheme => {
+  if (categoryColorSchemes[key]) return categoryColorSchemes[key];
+  const hash = [...key].reduce((h, c) => (h * 33 + c.charCodeAt(0)) >>> 0, 5381);
+  const primary = key ? FALLBACKS[hash % FALLBACKS.length] : "#8e8e93";
   return {
-    bgPrimary: `bg-[${colors.primary}]`,
-    bgLight: `bg-[${colors.light}]`,
-    bgGradient: `bg-gradient-to-br ${colors.gradient}`,
-    textPrimary: `text-[${colors.primary}]`,
-    textLight: colors.text,
-    textDark: colors.darkText,
-    borderPrimary: `border-[${colors.primary}]`,
-    borderLight: `border-[${colors.light}]`,
-    shadow: colors.shadow,
-    badge: `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[${colors.light}] ${colors.text}`,
-    pill: `rounded-full bg-[${colors.primary}] text-white`,
-    island: `rounded-2xl bg-[${colors.light}] backdrop-blur-sm border border-white/20 ${colors.shadow}`,
-    card: `rounded-xl bg-white/80 backdrop-blur-sm border border-[${colors.light}] ${colors.shadow}`,
-    hoverBg: `hover:bg-[${colors.light}]`,
-    hoverBorder: `hover:border-[${colors.primary}]`,
-    hoverShadow: `hover:${colors.shadow}`,
-    activeBg: `active:bg-[${colors.primary}]`,
-    activeText: 'active:text-white',
-    focusRing: `focus:ring-2 focus:ring-[${colors.primary}]/20 focus:border-[${colors.primary}]`
+    primary,
+    light: `${primary}22`,
+    gradient: "from-gray-50 to-gray-100",
+    shadow: "shadow-gray-200/50",
+    text: "text-gray-700",
+    darkText: "text-gray-900",
   };
 };
+
+export const categoryColor = (name?: string) =>
+  getCategoryColors(getCategoryKeyByName(name ?? "")).primary;
+
+// Primary colours of the six built-in categories, in legend order
+export const getCategoryChartColors = (): string[] =>
+  Object.values(categoryColorSchemes).map((c) => c.primary);

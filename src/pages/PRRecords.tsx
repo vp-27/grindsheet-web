@@ -1,3 +1,5 @@
+import CategoryChips from "@/components/ui/category-chips";
+import HistoryTabs from "@/components/history/HistoryTabs";
 import { useWeightUnit } from "@/hooks/useWeightUnit";
 import { formatValue, formatWeight, fromLbs } from "@/lib/weight";
 import Layout from "@/components/Layout";
@@ -74,80 +76,19 @@ export const PRRecordsContent: React.FC = () => {
   const contentReady = !community.isLoading;
   const [showSoloPRs, setShowSoloPRs] = useState(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [sortBy, setSortBy] = useState<"weight" | "recent" | "exercise">(
     "weight",
   );
-  const [isSortDropdownOpen, setIsSortDropdownOpen] = useState(false);
 
   // Refs and state for the animated category filter
-  const [indicatorStyle, setIndicatorStyle] = useState({});
-  const filterContainerRef = useRef<HTMLDivElement>(null);
-  const buttonRefs = useRef<{ [key: string]: HTMLButtonElement | null }>({});
 
   // State for expandable search
-  const [isSearchExpanded, setIsSearchExpanded] = useState(false);
-  const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Handle search expansion
-  const handleSearchToggle = () => {
-    setIsSearchExpanded(!isSearchExpanded);
-    if (!isSearchExpanded) {
-      // Focus the input after expansion animation
-      setTimeout(() => {
-        searchInputRef.current?.focus();
-      }, 200);
-    }
-  };
 
-  // Close search when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        isSearchExpanded &&
-        !(event.target as Element).closest(".expandable-search-overlay")
-      ) {
-        setIsSearchExpanded(false);
-      }
-    };
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isSearchExpanded]);
-
-  // Handle search clear
-  const handleSearchClear = () => {
-    setSearchQuery("");
-    setIsSearchExpanded(false); // Also hide/collapse the search bar
-  };
 
   // Use the same color system as the rest of the app
 
-  // This effect updates the sliding indicator for the category filter
-  useEffect(() => {
-    const activeId = selectedCategoryId ?? "all";
-    const activeButton = buttonRefs.current[activeId];
-
-    if (activeButton) {
-      const activeColor = selectedCategoryId
-        ? getCategoryColor(
-            categories.findIndex((cat) => cat.id === selectedCategoryId),
-          )
-        : "hsl(var(--primary))";
-
-      setIndicatorStyle({
-        transform: `translateX(${activeButton.offsetLeft}px)`,
-        width: `${activeButton.offsetWidth}px`,
-        backgroundColor: activeColor,
-      });
-
-      activeButton.scrollIntoView({
-        behavior: "smooth",
-        inline: "center",
-        block: "nearest",
-      });
-    }
-  }, [selectedCategoryId, categories]);
 
   // Handle exercise click navigation
   const handleExerciseClick = (exerciseId: string) => {
@@ -790,129 +731,31 @@ export const PRRecordsContent: React.FC = () => {
     <>
       <div className="relative">
         <div className="relative flex flex-col pb-6 z-10">
-          {/* Controls Island (Sticky Category Selector/Filter Bar) */}
-          <div className="control-panel mt-4 mb-8 relative sticky top-4 z-30">
-            {/* Compact Category Filter with Filter Button */}
-            <div className="relative bg-muted p-1 rounded-2xl">
-              <div
-                ref={filterContainerRef}
-                className="relative flex gap-1 overflow-x-auto scrollbar-hide"
+          <div className="space-y-2 mb-4">
+            <CategoryChips
+              categories={categories}
+              selected={selectedCategoryId}
+              onSelect={setSelectedCategoryId}
+            />
+            <div className="flex gap-2">
+              <input
+                aria-label="Search records"
+                placeholder="Search records"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="glass flex-1 min-w-0 h-11 px-4 text-base outline-none"
+              />
+              <select
+                aria-label="Sort records"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                className="glass h-11 px-3 text-sm font-semibold"
               >
-                <div
-                  className="category-filter-indicator"
-                  style={indicatorStyle}
-                />
-
-                {/* Filter Button */}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setIsSortDropdownOpen(!isSortDropdownOpen)}
-                  className="category-filter-button px-3 py-2.5 flex-shrink-0"
-                >
-                  <Filter className="h-4 w-4" />
-                </Button>
-
-                <Button
-                  ref={(el) => (buttonRefs.current["all"] = el)}
-                  onClick={() => setSelectedCategoryId(null)}
-                  variant="ghost"
-                  size="sm"
-                  className={`category-filter-button px-5 py-2.5 ${
-                    selectedCategoryId === null ? "selected" : ""
-                  }`}
-                >
-                  All
-                </Button>
-                {categories.map((category, index) => {
-                  const isSelected = selectedCategoryId === category.id;
-                  const categoryColor = getCategoryColor(index);
-                  return (
-                    <Button
-                      ref={(el) => (buttonRefs.current[category.id] = el)}
-                      key={category.id}
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setSelectedCategoryId(category.id)}
-                      className={`category-filter-button px-5 py-2.5 ${
-                        isSelected ? "selected" : ""
-                      }`}
-                      style={!isSelected ? { color: categoryColor } : {}}
-                    >
-                      {category.name}
-                    </Button>
-                  );
-                })}
-              </div>
-
-              {/* Expandable Search Overlay */}
-              <div className="expandable-search-overlay">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleSearchToggle}
-                  className={`search-icon-button ${isSearchExpanded ? "search-hidden" : "search-visible"}`}
-                >
-                  <Search className="h-4 w-4" />
-                </Button>
-
-                <div
-                  className={`expandable-search-input ${isSearchExpanded ? "search-expanded" : "search-collapsed"}`}
-                >
-                  <input
-                    ref={searchInputRef}
-                    type="text"
-                    placeholder="Search records..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="expandable-search-field"
-                  />
-                  {searchQuery && (
-                    <button
-                      onClick={handleSearchClear}
-                      className="search-clear-button"
-                      aria-label="Clear search"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  )}
-                </div>
-              </div>
+                <option value="weight">Weight</option>
+                <option value="recent">Recent</option>
+                <option value="exercise">Exercise</option>
+              </select>
             </div>
-
-            {/* Sort Dropdown */}
-            {isSortDropdownOpen && (
-              <div className="absolute top-full left-0 mt-2 bg-white dark:bg-gray-900 rounded-2xl shadow-lg border border-gray-200/50 dark:border-gray-700/50 backdrop-blur-md z-50 min-w-48">
-                <div className="p-2">
-                  {[
-                    { id: "weight", label: "Weight", icon: TrendingUp },
-                    { id: "recent", label: "Recent", icon: Activity },
-                    { id: "exercise", label: "Exercise", icon: Target },
-                  ].map((option) => {
-                    const Icon = option.icon;
-                    return (
-                      <button
-                        key={option.id}
-                        onClick={() => {
-                          setSortBy(
-                            option.id as "weight" | "recent" | "exercise",
-                          );
-                          setIsSortDropdownOpen(false);
-                        }}
-                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 active:scale-95 ${
-                          sortBy === option.id
-                            ? "bg-primary text-primary-foreground"
-                            : "text-foreground active:bg-gray-100 dark:active:bg-gray-800"
-                        }`}
-                      >
-                        <Icon className="h-4 w-4" />
-                        <span className="font-medium">{option.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Content */}
@@ -980,7 +823,10 @@ export const PRRecordsContent: React.FC = () => {
 // Standalone page component with Layout wrapper
 const PRRecordsPage: React.FC = () => {
   return (
-    <Layout title="PR Records">
+    <Layout title="Records">
+      <div className="mb-3">
+        <HistoryTabs />
+      </div>
       <PRRecordsContent />
     </Layout>
   );

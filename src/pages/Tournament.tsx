@@ -500,7 +500,7 @@ const TournamentPage: React.FC = () => {
       case BadgeType.CATEGORY_MASTER:
         return "text-emerald-50 bg-emerald-700 border-emerald-200 dark:text-emerald-100 dark:bg-emerald-700 dark:border-emerald-700/50";
       case BadgeType.NEWCOMER_BONUS:
-        return "text-teal-50 bg-teal-700 border-teal-200 dark:text-teal-100 dark:bg-teal-700 dark:border-teal-700/50";
+        return "text-orange-50 bg-orange-700 border-orange-200 dark:text-orange-100 dark:bg-orange-700 dark:border-orange-700/50";
       case BadgeType.PERFECT_WEEK:
         return "text-red-50 bg-red-700 border-red-200 dark:text-red-100 dark:bg-red-700 dark:border-red-200/50";
       case BadgeType.VOLUME_CRUSHER: // High volume matches volume section
@@ -634,7 +634,7 @@ const TournamentPage: React.FC = () => {
             {/* User Info */}
             <div className="flex items-center gap-2 flex-1 min-w-0">
               <Avatar
-                className={`h-8 w-8 ring-2 transition-all duration-200 ${isCurrentUser ? "ring-teal-500 ring-offset-2 ring-offset-white dark:ring-offset-slate-900 shadow-md" : "ring-white dark:ring-gray-800 ring-1"}`}
+                className={`h-8 w-8 ring-2 transition-all duration-200 ${isCurrentUser ? "ring-orange-500 ring-offset-2 ring-offset-white dark:ring-offset-slate-900 shadow-md" : "ring-white dark:ring-gray-800 ring-1"}`}
               >
                 <AvatarImage
                   src={participant.user.avatarUrl}
@@ -648,11 +648,11 @@ const TournamentPage: React.FC = () => {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3
-                    className={`font-semibold text-sm truncate ${isCurrentUser ? "text-teal-700 dark:text-teal-300" : "text-foreground"}`}
+                    className={`font-semibold text-sm truncate ${isCurrentUser ? "text-orange-700 dark:text-orange-300" : "text-foreground"}`}
                   >
                     {participant.user.name}
                     {isCurrentUser && (
-                      <span className="text-xs text-teal-600 dark:text-teal-400 ml-1">
+                      <span className="text-xs text-orange-600 dark:text-orange-400 ml-1">
                         (You)
                       </span>
                     )}
@@ -771,7 +771,7 @@ const TournamentPage: React.FC = () => {
                 <span className="text-xs text-muted-foreground mb-1">
                   Bonuses
                 </span>
-                <span className="font-bold text-lg bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
+                <span className="font-bold text-lg bg-gradient-to-r from-emerald-600 to-orange-600 bg-clip-text text-transparent">
                   {pointBreakdown?.bonuses || 0}
                 </span>
                 <span className="text-xs text-muted-foreground">
@@ -793,7 +793,7 @@ const TournamentPage: React.FC = () => {
               onClick={() =>
                 setExpandedParticipant(isExpanded ? null : participant.userId)
               }
-              className={`w-full flex items-center justify-center gap-2 text-sm font-medium transition-all duration-300 ease-out py-3 px-4 rounded-2xl z-30 relative apple-button ${isExpanded ? "text-teal-700 dark:text-teal-300 bg-gradient-to-r from-teal-50/80 to-teal-100/80 dark:from-teal-950/40 dark:to-teal-900/30 border border-teal-200/50 dark:border-teal-800/50" : "text-slate-600 dark:text-slate-400 bg-gradient-to-r from-slate-50/80 to-slate-100/80 dark:from-slate-800/80 dark:to-slate-700/80 border border-slate-200/50 dark:border-slate-700/50 hover:from-slate-100 hover:to-slate-200 dark:hover:from-slate-700 dark:hover:to-slate-600 hover:text-slate-700 dark:hover:text-slate-300"}`}
+              className={`w-full flex items-center justify-center gap-2 text-sm font-medium transition-all duration-300 ease-out py-3 px-4 rounded-2xl z-30 relative apple-button ${isExpanded ? "text-orange-700 dark:text-orange-300 bg-gradient-to-r from-orange-50/80 to-orange-100/80 dark:from-orange-950/40 dark:to-orange-900/30 border border-orange-200/50 dark:border-orange-800/50" : "text-slate-600 dark:text-slate-400 bg-gradient-to-r from-slate-50/80 to-slate-100/80 dark:from-slate-800/80 dark:to-slate-700/80 border border-slate-200/50 dark:border-slate-700/50 hover:from-slate-100 hover:to-slate-200 dark:hover:from-slate-700 dark:hover:to-slate-600 hover:text-slate-700 dark:hover:text-slate-300"}`}
             >
               <span className="text-sm font-medium">
                 {isExpanded ? "Hide Point Breakdown" : "Show Point Breakdown"}
@@ -1177,7 +1177,7 @@ const TournamentPage: React.FC = () => {
                               Achievement Bonuses
                             </h5>
                           </div>
-                          <span className="font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent px-2 py-1 rounded-lg text-sm">
+                          <span className="font-bold bg-gradient-to-r from-emerald-600 to-orange-600 bg-clip-text text-transparent px-2 py-1 rounded-lg text-sm">
                             {pointBreakdown.bonuses} pts
                           </span>
                         </div>
@@ -1199,7 +1199,7 @@ const TournamentPage: React.FC = () => {
                                   const PlusIcon =
                                     TOURNAMENT_ICONS.NEW_EXERCISE;
                                   return (
-                                    <PlusIcon className="w-4 h-4 text-teal-500 flex-shrink-0" />
+                                    <PlusIcon className="w-4 h-4 text-orange-500 flex-shrink-0" />
                                   );
                                 })()}
                                 <div>
@@ -1293,7 +1293,7 @@ const TournamentPage: React.FC = () => {
 
   return (
     <Layout
-      customHeader={
+      headerActions={
         <div className="w-full flex flex-col gap-2">
           {/* Tournament Header */}
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 mt-4 px-4 pb-2">
@@ -1398,11 +1398,11 @@ const TournamentPage: React.FC = () => {
                   {currentTournament && (
                     <DropdownMenuItem
                       onClick={() => setSelectedTournament(currentTournament)}
-                      className={`flex items-center justify-between rounded-xl m-1 ${selectedTournament?.id === currentTournament?.id ? "bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300" : ""}`}
+                      className={`flex items-center justify-between rounded-xl m-1 ${selectedTournament?.id === currentTournament?.id ? "bg-orange-50 dark:bg-orange-950/30 text-orange-700 dark:text-orange-300" : ""}`}
                     >
                       <span className="font-medium">This Week</span>
                       {selectedTournament?.id === currentTournament?.id && (
-                        <div className="w-2 h-2 bg-teal-500 rounded-full" />
+                        <div className="w-2 h-2 bg-orange-500 rounded-full" />
                       )}
                     </DropdownMenuItem>
                   )}
@@ -1417,7 +1417,7 @@ const TournamentPage: React.FC = () => {
                       <DropdownMenuItem
                         key={tournament.id}
                         onClick={() => setSelectedTournament(tournament)}
-                        className={`flex items-center justify-between rounded-xl m-1 ${selectedTournament?.id === tournament.id ? "bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300" : ""}`}
+                        className={`flex items-center justify-between rounded-xl m-1 ${selectedTournament?.id === tournament.id ? "bg-orange-50 dark:bg-orange-950/30 text-orange-700 dark:text-orange-300" : ""}`}
                       >
                         <span className="font-medium">
                           {new Date(tournament.weekStart).toLocaleDateString(
@@ -1426,7 +1426,7 @@ const TournamentPage: React.FC = () => {
                           )}
                         </span>
                         {selectedTournament?.id === tournament.id && (
-                          <div className="w-2 h-2 bg-teal-500 rounded-full" />
+                          <div className="w-2 h-2 bg-orange-500 rounded-full" />
                         )}
                       </DropdownMenuItem>
                     ))}
@@ -1436,15 +1436,15 @@ const TournamentPage: React.FC = () => {
                 variant="outline"
                 size="lg"
                 onClick={() => setShowPointsGuide(true)}
-                className="rounded-2xl flex items-center gap-2 px-4 py-2.5 bg-gradient-to-br from-teal-50 to-teal-100/80 hover:from-teal-100 hover:to-teal-200/80 dark:from-teal-950/30 dark:to-teal-900/20 dark:hover:from-teal-900/40 dark:hover:to-teal-800/30 border-teal-200/60 dark:border-teal-800/60 shadow-sm hover:shadow-md transition-all duration-200 apple-button"
+                className="rounded-2xl flex items-center gap-2 px-4 py-2.5 bg-gradient-to-br from-orange-50 to-orange-100/80 hover:from-orange-100 hover:to-orange-200/80 dark:from-orange-950/30 dark:to-orange-900/20 dark:hover:from-orange-900/40 dark:hover:to-orange-800/30 border-orange-200/60 dark:border-orange-800/60 shadow-sm hover:shadow-md transition-all duration-200 apple-button"
               >
                 {(() => {
                   const BookOpenIcon = TOURNAMENT_ICONS.RULEBOOK;
                   return (
-                    <BookOpenIcon className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                    <BookOpenIcon className="h-4 w-4 text-orange-600 dark:text-orange-400" />
                   );
                 })()}
-                <span className="font-medium text-teal-700 dark:text-teal-300">
+                <span className="font-medium text-orange-700 dark:text-orange-300">
                   Guide
                 </span>
               </Button>

@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { NewLog } from "@/context/AppContext";
 import { useWeightUnit } from "@/hooks/useWeightUnit";
@@ -82,16 +81,16 @@ export default function WorkoutReview({
   };
 
   return (
-    <div className="space-y-3 px-6 pb-6">
+    <div className="space-y-3">
       {entries.map((entry, i) => (
         <div
           key={`${i}-${entry.line.rawLine}`}
-          className="rounded-xl border border-border p-3 space-y-2"
+          className="apple-card p-3 space-y-2"
         >
           <label className="flex items-start gap-2 text-sm">
             <input
               type="checkbox"
-              className="mt-0.5 h-5 w-5 accent-teal-500"
+              className="mt-0.5 h-5 w-5 accent-orange-500"
               checked={entry.included && isSavable(entry)}
               disabled={!isSavable(entry)}
               onChange={(e) => update(i, { included: e.target.checked })}
@@ -155,14 +154,14 @@ export default function WorkoutReview({
           {error}
         </p>
       )}
-      <Button
+      <button
         type="button"
         onClick={() => void save()}
         disabled={saving || !selected.length}
-        className="w-full h-12 rounded-2xl text-base font-semibold"
+        className="ember w-full h-14 rounded-2xl text-lg"
       >
         {saving ? "Saving…" : `Log ${selected.length}`}
-      </Button>
+      </button>
     </div>
   );
 }

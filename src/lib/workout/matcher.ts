@@ -15,7 +15,8 @@ const ALIASES: Record<string, string[]> = {
   pulldowns: ["pull", "down"], pushdown: ["push", "down"], tri: ["tricep"],
   bi: ["bicep"], incl: ["incline"], decl: ["decline"],
   skullcrusher: ["skull", "crusher"], skullcrushers: ["skull", "crusher"],
-  dips: ["dip"], lats: ["lat"], delts: ["delt"], quads: ["quad"], abs: ["ab"],
+  dips: ["dip"],
+  benchpress: ["bench", "press"], deadlifts: ["deadlift"], lats: ["lat"], delts: ["delt"], quads: ["quad"], abs: ["ab"],
 };
 const STOP = new Set(["the", "a", "an", "of", "with", "and", "on"]);
 

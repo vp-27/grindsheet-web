@@ -24,7 +24,7 @@ export default function TrainingLoadButton() {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="flex items-center gap-1 min-h-11 px-2 font-bold tabular-nums"
+          className="glass !rounded-full flex items-center gap-1.5 h-11 px-4 font-extrabold numeral"
           style={{ color: load.level.color }}
           aria-label={`Training load ${current}, ${load.level.title}`}
         >

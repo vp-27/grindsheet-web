@@ -100,17 +100,6 @@
   border-radius: 1.25rem;
   scroll-padding-block: 1rem;
 }
-.app-dialog.exercise-sheet {
-  top: auto;
-  bottom: calc(
-    var(--keyboard-inset, 0px) + max(0.75rem, env(safe-area-inset-bottom))
-  );
-  transform: translateX(-50%);
-  padding: 0;
-  gap: 0;
-  max-width: 448px;
-  background: hsl(var(--card));
-}
 .app-dialog > button {
   min-height: 44px;
   min-width: 44px;
@@ -122,169 +111,102 @@
 .app-dialog h2 {
   padding-right: 2rem;
 }
-.exercise-sheet button[aria-label] {
-  min-height: 44px;
-  min-width: 44px;
+/* ===== Log sheet: slides out from behind the nav bar ===== */
+.log-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgb(0 0 0 / 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.35s, visibility 0.35s;
 }
-/* The sheet slides fully up and down. Radix waits for the animation on the
-   dialog itself before unmounting, so the content holds for the same duration
-   while the panel inside it moves. */
-.app-dialog.exercise-sheet[data-state="open"] {
-  animation: exercise-dialog-up 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.app-dialog.exercise-sheet[data-state="closed"] {
-  animation: exercise-dialog-down 320ms cubic-bezier(0.4, 0, 1, 1) forwards;
-}
-/* From the nav bar only the panel moves, so it slides out from behind the bar
-   while the close button stays put. Radix waits for the dialog's own animation
-   before unmounting, so the dialog holds for the same duration. */
-.app-dialog.exercise-sheet--nav[data-state="open"] {
-  animation: exercise-sheet-hold 420ms;
-}
-.app-dialog.exercise-sheet--nav[data-state="closed"] {
-  animation: exercise-sheet-leave 320ms;
-}
-.exercise-sheet--nav .exercise-sheet-clip {
-  overflow: hidden;
-  /* room for the panel's shadow inside the clip */
-  margin: -2rem -1rem 0;
-  padding: 2rem 1rem 0;
-}
-.exercise-sheet--nav[data-state="open"] .exercise-sheet-panel {
-  animation: exercise-sheet-up 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.exercise-sheet--nav[data-state="closed"] .exercise-sheet-panel {
-  animation: exercise-sheet-down 320ms cubic-bezier(0.4, 0, 1, 1) forwards;
-}
-.exercise-sheet-nav-overlay[data-state] {
-  bottom: calc(var(--app-nav-row-height) + var(--app-nav-bottom-padding));
-  background: rgb(0 0 0 / 0.5);
-  backdrop-filter: blur(4px);
-}
-.app-dialog.exercise-sheet--nav {
-  bottom: calc(
-    var(--keyboard-inset, 0px) + var(--app-nav-bottom-padding) +
-      var(--app-nav-row-height) + 0.5rem
-  );
-  max-height: none;
-  overflow: visible;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.exercise-sheet--nav .exercise-sheet-panel {
-  max-height: calc(
-    var(--visual-viewport-height, 100dvh) - var(--app-nav-row-height) -
-      var(--app-nav-bottom-padding) - env(safe-area-inset-top) - 1rem
-  );
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scroll-padding-block: 1rem;
-  border: 1px solid hsl(var(--border));
-  border-radius: 1.5rem 1.5rem 1rem 1rem;
-  background: hsl(var(--card));
-  box-shadow: 0 -8px 32px rgb(0 0 0 / 0.15);
-}
-.exercise-nav-toggle-slot {
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  left: 50%;
-  height: var(--app-nav-row-height);
-  display: grid;
-  place-items: center;
-  transform: translateX(-50%);
-}
-.exercise-nav-toggle {
-  display: grid;
-  place-items: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 50%;
-  background: #14b8a6;
-  color: white;
-  box-shadow: 0 8px 24px rgb(20 184 166 / 0.25);
-  transition: transform 150ms ease;
-}
-.exercise-nav-toggle:active {
-  transform: scale(0.95);
-}
-.exercise-nav-toggle:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 3px;
-}
-.exercise-nav-trigger[data-state="open"] {
+.log-scrim[data-state="closed"] {
+  opacity: 0;
   visibility: hidden;
 }
-.exercise-nav-close {
-  background: #ef4444;
-  box-shadow: 0 8px 24px rgb(239 68 68 / 0.25);
-  animation: exercise-toggle-red 220ms ease-out;
-}
-.exercise-nav-close svg {
-  transform: rotate(45deg);
-  animation: exercise-toggle-cross 220ms ease-out;
-}
-@keyframes exercise-sheet-up {
-  from {
-    transform: translateY(100%);
-  }
-}
-@keyframes exercise-sheet-down {
-  to {
-    transform: translateY(100%);
-  }
-}
-@keyframes exercise-sheet-hold {
-  from {
-    opacity: 1;
-  }
-}
-@keyframes exercise-sheet-leave {
-  from {
-    opacity: 1;
-  }
-}
-@keyframes exercise-dialog-up {
-  from {
-    transform: translate(-50%, 110%);
-  }
-}
-@keyframes exercise-dialog-down {
-  to {
-    transform: translate(-50%, 110%);
-  }
-}
-@keyframes exercise-toggle-red {
-  from {
-    background: #14b8a6;
-  }
-}
-@keyframes exercise-toggle-cross {
-  from {
-    transform: rotate(0);
-  }
-}
-.exercise-sheet form {
-  padding: 0 1.5rem 1.5rem;
-}
-.exercise-sheet input,
-.exercise-sheet textarea,
-.exercise-sheet [role="combobox"] {
-  min-height: 44px;
-  font-size: 16px;
-}
-.exercise-sheet [role="combobox"] {
-  width: 100%;
-}
-.exercise-sheet h2:focus {
+.log-sheet {
+  position: fixed;
+  z-index: 35; /* under the nav bar (40) */
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0 auto;
+  max-width: 32rem;
+  max-height: calc(var(--visual-viewport-height, 100dvh) - env(safe-area-inset-top) - 0.75rem);
+  display: flex;
+  flex-direction: column;
+  padding-top: 0.75rem;
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: hsl(var(--background) / 0.96);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 -20px 50px -10px rgb(0 0 0 / 0.45);
   outline: none;
 }
+.log-sheet::before {
+  content: "";
+  position: absolute;
+  top: 0.45rem;
+  left: 50%;
+  width: 2.5rem;
+  height: 0.25rem;
+  translate: -50%;
+  border-radius: 999px;
+  background: hsl(var(--muted-foreground) / 0.45);
+}
+.log-sheet header {
+  padding-top: 0.25rem;
+}
+.log-sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: min(30rem, 60dvh);
+  padding: 0.25rem 1rem calc(var(--app-nav-row-height) + var(--app-nav-bottom-padding) + var(--keyboard-inset, 0px) + 1.25rem);
+  animation: sheet-step 0.25s ease-out;
+}
+.log-sheet-body > * {
+  flex-shrink: 0;
+}
+.log-sheet[data-state="open"] {
+  animation: sheet-up 0.48s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.log-sheet[data-state="closed"] {
+  animation: sheet-down 0.32s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+}
+@keyframes sheet-down {
+  to { transform: translateY(100%); }
+}
+@keyframes sheet-step {
+  from { opacity: 0; transform: translateX(12px); }
+}
+
+/* the nav button: opens the sheet, turns into a close cross */
+.log-fab {
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+}
+.log-fab svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  stroke-width: 2.75;
+  transition: rotate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.log-fab[data-state="open"] svg {
+  rotate: 135deg;
+}
+
 @media (max-width: 640px) {
   .app-dialog {
     padding: 1.25rem;
-  }
-  .app-dialog.exercise-sheet {
-    padding: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

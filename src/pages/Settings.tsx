@@ -394,7 +394,7 @@ const Settings: React.FC = () => {
 
   if (!user || !profile) {
     return (
-      <Layout title="Settings">
+      <Layout title="Profile">
         <div className="flex justify-center items-center h-64">
           <p>Loading settings...</p>
         </div>
@@ -403,7 +403,7 @@ const Settings: React.FC = () => {
   }
 
   return (
-    <Layout title="Settings">
+    <Layout title="Profile">
       {isDemo && (
         <section className="rounded-2xl border border-border bg-card p-4 mb-4">
           <h2 className="font-semibold text-sm">Your demo workspace</h2>
@@ -692,7 +692,7 @@ const Settings: React.FC = () => {
                                 <Button
                                   size="icon"
                                   onClick={() => handleEditCategory(category)}
-                                  className="h-8 w-8 rounded-full bg-[#14b8a6] text-white shadow-md hover:bg-[#10b981] active:bg-[#0e9e6e] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#14b8a6]/40"
+                                  className="h-8 w-8 rounded-full bg-[#ff6b35] text-white shadow-md hover:bg-[#10b981] active:bg-[#d9481a] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#ff6b35]/40"
                                 >
                                   <Pencil className="h-4 w-4" />
                                 </Button>
@@ -841,7 +841,7 @@ const Settings: React.FC = () => {
                                 <Button
                                   size="icon"
                                   onClick={() => handleEditExercise(exercise)}
-                                  className="h-8 w-8 rounded-full bg-[#14b8a6] text-white shadow-md hover:bg-[#10b981] active:bg-[#0e9e6e] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#14b8a6]/40"
+                                  className="h-8 w-8 rounded-full bg-[#ff6b35] text-white shadow-md hover:bg-[#10b981] active:bg-[#d9481a] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#ff6b35]/40"
                                 >
                                   <Pencil className="h-4 w-4" />
                                 </Button>
