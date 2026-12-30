@@ -1,3 +1,4 @@
+import RollingNumber from "@/components/ui/rolling-number";
 import Layout from "@/components/Layout";
 import LogList from "@/components/log/LogList";
 import TimeframePicker, { type Timeframe, windowStart } from "@/components/ui/timeframe";
@@ -82,13 +83,12 @@ export default function ExerciseDetail() {
                   {[category?.name, format(current.date, "MMM d")].filter(Boolean).join(" · ")}
                 </p>
                 <p className="numeral text-5xl font-extrabold leading-tight">
-                  {formatValue(current.value)}
+                  <RollingNumber text={formatValue(current.value)} />
                   <span className="text-base text-muted-foreground ml-1">{unit}</span>
                 </p>
                 {change !== null && (
                   <p className={`numeral text-sm font-bold ${change < 0 ? "text-red-500" : "text-emerald-600 dark:text-emerald-400"}`}>
-                    {change > 0 ? "+" : ""}
-                    {change.toFixed(1)}% in range
+                    <RollingNumber text={`${change > 0 ? "+" : ""}${change.toFixed(1)}%`} /> in range
                   </p>
                 )}
               </div>

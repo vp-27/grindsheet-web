@@ -302,3 +302,23 @@
     inset 0 0 0 1px rgb(255 255 255 / 0.08),
     0 6px 14px -8px rgb(0 0 0 / 0.8);
 }
+
+/* digits that roll while scrubbing */
+.rolling {
+  display: inline-flex;
+}
+.roll {
+  display: inline-block;
+  height: 1.15em;
+  line-height: 1.15em;
+  overflow: hidden;
+  white-space: pre;
+}
+.roll > span {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.35s cubic-bezier(0.3, 1.1, 0.4, 1);
+}
+.roll > span > span {
+  height: 1.15em;
+}

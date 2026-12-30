@@ -9,13 +9,21 @@ import { useAppContext } from "@/context/useAppContext";
 import { calculateTrainingLoad, LOAD_LEVELS } from "@/lib/training-load";
 import { format } from "date-fns";
 import { Gauge } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import RollingNumber from "@/components/ui/rolling-number";
 
 export default function TrainingLoadButton() {
   const { exerciseLogs } = useAppContext();
   const load = useMemo(() => calculateTrainingLoad(exerciseLogs), [exerciseLogs]);
+  const [scrubbed, setScrubbed] = useState<number | null>(null);
   if (!exerciseLogs.length) return null;
   const current = Math.round(load.current);
+  const day = scrubbed === null ? null : load.history[scrubbed];
+  const scrub = (e: React.PointerEvent<HTMLDivElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const index = Math.floor(((e.clientX - box.left) / box.width) * load.history.length);
+    setScrubbed(Math.min(load.history.length - 1, Math.max(0, index)));
+  };
   const scale = Math.max(load.current, load.usual, 1);
   const peak = Math.max(...load.history.map((d) => d.load), 1);
 
@@ -42,7 +50,10 @@ export default function TrainingLoadButton() {
             className="text-5xl font-bold tabular-nums"
             style={{ color: load.level.color }}
           >
-            {current}
+            <RollingNumber text={String(day ? Math.round(day.load) : current)} />
+          </p>
+          <p className="text-xs font-bold text-muted-foreground">
+            {day ? `Load for ${format(day.date, "EEEE, MMM d")}` : "Last 7 days"}
           </p>
           <p className="font-semibold mt-2">{load.advice[0]}</p>
           <p className="text-sm text-muted-foreground">{load.advice[1]}</p>
@@ -71,12 +82,18 @@ export default function TrainingLoadButton() {
         </div>
         <div>
           <h3 className="text-sm font-semibold mb-2">Last 14 days</h3>
-          <div className="flex items-end gap-1 h-20">
-            {load.history.map((day) => (
+          <div
+            className="flex items-end gap-1 h-20 touch-none"
+            onPointerDown={scrub}
+            onPointerMove={scrub}
+            onPointerUp={() => setScrubbed(null)}
+            onPointerLeave={() => setScrubbed(null)}
+          >
+            {load.history.map((day, i) => (
               <span
                 key={day.date}
                 title={`${format(day.date, "MMM d")}: ${Math.round(day.load)}`}
-                className="flex-1 rounded-t bg-primary/70"
+                className={`flex-1 rounded-t transition-colors ${scrubbed === null || scrubbed === i ? "bg-primary/80" : "bg-primary/30"}`}
                 style={{ height: `${Math.max((day.load / peak) * 100, 2)}%` }}
               />
             ))}

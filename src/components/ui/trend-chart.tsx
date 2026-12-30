@@ -26,6 +26,7 @@ export default function TrendChart({
   const points =
     data.length === 1 ? [{ ...data[0], date: data[0].date - 86_400_000 }, data[0]] : data;
   return (
+    <div>
     <div role="img" aria-label={label} className="h-44 -mx-1 touch-pan-y">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart
@@ -42,18 +43,7 @@ export default function TrendChart({
               <stop offset="100%" stopColor={color} stopOpacity={0} />
             </linearGradient>
           </defs>
-          <XAxis
-            dataKey="date"
-            type="number"
-            scale="time"
-            domain={["dataMin", "dataMax"]}
-            tickFormatter={(v) => format(v, "MMM d")}
-            tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
-            axisLine={false}
-            tickLine={false}
-            minTickGap={48}
-            interval="preserveStartEnd"
-          />
+          <XAxis dataKey="date" type="number" scale="time" domain={["dataMin", "dataMax"]} hide />
           <YAxis hide domain={["dataMin", "dataMax"]} padding={{ top: 8, bottom: 8 }} />
           <Tooltip
             content={() => null}
@@ -72,6 +62,12 @@ export default function TrendChart({
           />
         </AreaChart>
       </ResponsiveContainer>
+    </div>
+      {/* first and last dates sit flush with the line's ends */}
+      <div className="flex justify-between text-[11px] text-muted-foreground" aria-hidden>
+        <span>{format(points[0].date, "MMM d")}</span>
+        <span>{format(points[points.length - 1].date, "MMM d")}</span>
+      </div>
     </div>
   );
 }

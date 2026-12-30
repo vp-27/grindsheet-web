@@ -1,3 +1,4 @@
+import RollingNumber from "@/components/ui/rolling-number";
 import { signedPercent } from "@/components/insights/signed-percent";
 import StrengthBreakdown from "@/components/insights/StrengthBreakdown";
 import TimeframePicker, { type Timeframe, windowStart } from "@/components/ui/timeframe";
@@ -51,7 +52,7 @@ export default function StrengthCard({
               !point ? "text-muted-foreground" : point.averageChange < 0 ? "text-red-500" : "text-emerald-600 dark:text-emerald-400"
             }`}
           >
-            {point ? signedPercent(point.averageChange) : "–"}
+            {point ? <RollingNumber text={signedPercent(point.averageChange)} /> : "–"}
           </p>
         </div>
         <TimeframePicker value={timeframe} onChange={setTimeframe} />
@@ -72,12 +73,14 @@ export default function StrengthCard({
           >
             <span className="flex items-center gap-1.5">
               <TrendingUp className="h-4 w-4 text-emerald-500" aria-hidden />
-              {point.liftsUp} of {point.liftsCompared} lifts up
+              <span><RollingNumber text={String(point.liftsUp)} /> of {point.liftsCompared} lifts up</span>
             </span>
             <span className="flex items-center gap-1.5">
               <Trophy className="h-4 w-4 text-amber-500" aria-hidden />
-              {point.recordsToDate} {point.recordsToDate === 1 ? "PR" : "PRs"}
-              {scrub ? " so far" : ""}
+              <span>
+                <RollingNumber text={String(point.recordsToDate)} /> {point.recordsToDate === 1 ? "PR" : "PRs"}
+                {scrub ? " so far" : ""}
+              </span>
             </span>
             <span className="ml-auto flex items-center text-muted-foreground">
               Lifts <ChevronRight className="h-4 w-4" aria-hidden />

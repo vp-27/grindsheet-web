@@ -13,12 +13,15 @@ import { useWeightUnit } from "@/hooks/useWeightUnit";
 import { editableWeight, toLbs } from "@/lib/weight";
 import type { ExerciseLog } from "@/types";
 import { format } from "date-fns";
+import { ChevronRight } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
 import SetsRepsFields, { MAX_REPS, MAX_SETS, parseCount } from "./SetsRepsFields";
 
 function EditForm({ log, onClose }: { log: ExerciseLog; onClose: () => void }) {
   const { updateExerciseLog, exercises, categories } = useAppContext();
   const remove = useDeleteLog();
+  const onExercisePage = useLocation().pathname === "/exercise-detail";
   const exercise = exercises.find((e) => e.id === log.exerciseId);
   const category = categories.find((c) => c.id === exercise?.categoryId);
   const { toast } = useToast();
@@ -73,6 +76,14 @@ function EditForm({ log, onClose }: { log: ExerciseLog; onClose: () => void }) {
         <DialogDescription className="enhanced-dialog-description">
           {format(new Date(log.timestamp), "EEEE, MMMM d, yyyy 'at' h:mm a")}
         </DialogDescription>
+        {exercise && !onExercisePage && (
+          <Link
+            to={`/exercise-detail?exercise=${exercise.id}`}
+            className="inline-flex items-center gap-1 min-h-9 text-sm font-semibold text-primary"
+          >
+            See progress <ChevronRight className="h-4 w-4" aria-hidden />
+          </Link>
+        )}
       </div>
       <div className="enhanced-form-group">
         <label htmlFor="edit-weight" className="enhanced-label">
