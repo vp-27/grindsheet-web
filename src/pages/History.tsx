@@ -1,8 +1,6 @@
 import HistoryCalendar from "@/components/history/HistoryCalendar";
-import HistoryTabs from "@/components/history/HistoryTabs";
 import Layout from "@/components/Layout";
 import LogList from "@/components/log/LogList";
-import CategoryChips from "@/components/ui/category-chips";
 import { useAppContext } from "@/context/useAppContext";
 import { dayKind } from "@/lib/day-kind";
 import { startOfDay } from "@/lib/strength-trend";
@@ -11,16 +9,18 @@ import { format, isToday, isYesterday } from "date-fns";
 import { Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
+const dayName = (day: number) =>
+  isToday(day) ? "Today" : isYesterday(day) ? "Yesterday" : format(day, "EEEE, MMM d");
+
 export default function History() {
   const { exerciseLogs, exercises, categories, loading, error } = useAppContext();
   const [query, setQuery] = useState("");
-  const [categoryId, setCategoryId] = useState<string | null>(null);
   const [day, setDay] = useState<number | null>(null);
   const [days, setDays] = useState(14);
 
   const categoryOf = useMemo(() => {
-    const byId = new Map(categories.map((c) => [c.id, c]));
-    return new Map(exercises.map((e) => [e.id, { name: e.name, category: byId.get(e.categoryId) }]));
+    const byId = new Map(categories.map((c) => [c.id, c.name]));
+    return new Map(exercises.map((e) => [e.id, { name: e.name, category: byId.get(e.categoryId) ?? "" }]));
   }, [categories, exercises]);
 
   const dayColors = useMemo(() => {
@@ -28,7 +28,7 @@ export default function History() {
     for (const log of exerciseLogs) {
       const key = startOfDay(log.timestamp);
       const colors = result.get(key) ?? [];
-      const color = categoryColor(categoryOf.get(log.exerciseId)?.category?.name);
+      const color = categoryColor(categoryOf.get(log.exerciseId)?.category);
       if (!colors.includes(color)) colors.push(color);
       result.set(key, colors);
     }
@@ -42,21 +42,16 @@ export default function History() {
       const info = categoryOf.get(log.exerciseId);
       const key = startOfDay(log.timestamp);
       if (day !== null && key !== day) continue;
-      if (categoryId && info?.category?.id !== categoryId) continue;
-      if (search && ![info?.name, info?.category?.name, log.note].some((t) => t?.toLowerCase().includes(search)))
-        continue;
+      if (search && ![info?.name, info?.category, log.note].some((t) => t?.toLowerCase().includes(search))) continue;
       result.set(key, [...(result.get(key) ?? []), log]);
     }
     return [...result];
-  }, [exerciseLogs, categoryOf, query, categoryId, day]);
+  }, [exerciseLogs, categoryOf, query, day]);
 
   return (
     <Layout title="History">
       <div className="flex flex-col gap-3 pb-6">
-        <HistoryTabs />
-        {!!exerciseLogs.length && (
-          <HistoryCalendar dayColors={dayColors} selected={day} onSelect={setDay} />
-        )}
+        {!!exerciseLogs.length && <HistoryCalendar dayColors={dayColors} selected={day} onSelect={setDay} />}
         <div className="glass flex items-center gap-2 px-4">
           <Search className="h-4 w-4 text-muted-foreground" aria-hidden />
           <input
@@ -67,10 +62,9 @@ export default function History() {
             className="flex-1 min-w-0 h-11 bg-transparent text-base outline-none"
           />
         </div>
-        <CategoryChips categories={categories} selected={categoryId} onSelect={setCategoryId} />
         {day !== null && (
           <button type="button" className="chip self-start bg-muted/60" onClick={() => setDay(null)}>
-            Showing {format(day, "MMM d")} <X className="h-4 w-4" aria-hidden />
+            Showing {dayName(day)} <X className="h-4 w-4" aria-hidden />
           </button>
         )}
 
@@ -78,26 +72,40 @@ export default function History() {
           <p role="status" className="text-center text-muted-foreground">Loading your history…</p>
         )}
         {!loading && !error && !exerciseLogs.length && (
-          <p className="apple-card p-8 text-center text-muted-foreground">
-            Your workouts will show up here after the first log.
-          </p>
+          <p className="apple-card p-8 text-center text-muted-foreground">Your workouts will show up here after the first log.</p>
         )}
         {!!exerciseLogs.length && !groups.length && (
-          <p className="apple-card p-8 text-center text-muted-foreground">No logs match those filters.</p>
+          <p className="apple-card p-8 text-center text-muted-foreground">
+            {day !== null && !query ? `Rest day. Nothing logged on ${dayName(day)}.` : "Nothing matches that search."}
+          </p>
         )}
 
         {groups.slice(0, days).map(([key, logs]) => {
-          const names = logs.flatMap((l) => categoryOf.get(l.exerciseId)?.category?.name ?? []);
+          // most-trained category first
+          const counts = new Map<string, number>();
+          for (const log of logs) {
+            const name = categoryOf.get(log.exerciseId)?.category;
+            if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
+          }
+          const names = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([n]) => n);
           const kind = dayKind(names);
+          const tints = names.slice(0, 4).map((n) => `${categoryColor(n)}4d`);
+          const count = new Set(logs.map((l) => l.exerciseId)).size;
           return (
             <section key={key} className="space-y-1.5 pt-2">
-              <h2 className="flex items-baseline justify-between px-1">
-                <span className="text-lg font-extrabold">
-                  {isToday(key) ? "Today" : isYesterday(key) ? "Yesterday" : format(key, "EEEE, MMM d")}
+              <h2 className="flex items-center gap-2 px-1">
+                <span className="font-extrabold">{dayName(key)}</span>
+                <span className="text-xs text-muted-foreground">
+                  {count} {count === 1 ? "exercise" : "exercises"}
                 </span>
-                <span className="text-xs font-bold text-muted-foreground">
-                  {[kind, `${logs.length} ${logs.length === 1 ? "log" : "logs"}`].filter(Boolean).join(" · ")}
-                </span>
+                {kind && (
+                  <span
+                    className="ml-auto rounded-full px-2.5 py-1 text-xs font-bold"
+                    style={{ background: tints.length > 1 ? `linear-gradient(90deg, ${tints.join(", ")})` : tints[0] }}
+                  >
+                    {kind}
+                  </span>
+                )}
               </h2>
               <LogList logs={logs} title="exercise" />
             </section>

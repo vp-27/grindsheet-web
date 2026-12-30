@@ -1,9 +1,10 @@
+import SlidingPill from "@/components/ui/sliding-pill";
 import { startOfDay } from "@/lib/strength-trend";
 import { addMonths, format, getDay, getDaysInMonth, startOfMonth } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
-/** Month grid with a dot per category trained; tapping a day filters history. */
+/** Month grid set straight into the page; a dot per category trained. */
 export default function HistoryCalendar({
   dayColors,
   selected,
@@ -14,40 +15,45 @@ export default function HistoryCalendar({
   onSelect: (day: number | null) => void;
 }) {
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
+  const swipeFrom = useRef<number | null>(null);
   const today = startOfDay(new Date());
   const isCurrentMonth = month >= startOfMonth(new Date());
+  const go = (by: number) => {
+    if (by > 0 && isCurrentMonth) return;
+    setMonth(addMonths(month, by));
+  };
   const days = Array.from({ length: getDaysInMonth(month) }, (_, i) =>
     new Date(month.getFullYear(), month.getMonth(), i + 1),
   );
+  const arrow = "h-10 w-10 grid place-items-center rounded-full bg-muted/60 disabled:opacity-30";
 
   return (
-    <div className="apple-card p-4 shadow-sm">
-      <div className="flex items-center justify-between mb-2">
-        <button
-          type="button"
-          className="h-10 w-10 grid place-items-center rounded-full"
-          aria-label="Previous month"
-          onClick={() => setMonth(addMonths(month, -1))}
-        >
+    <section
+      aria-label="Calendar"
+      className="touch-pan-y"
+      onPointerDown={(e) => (swipeFrom.current = e.clientX)}
+      onPointerUp={(e) => {
+        const moved = swipeFrom.current === null ? 0 : e.clientX - swipeFrom.current;
+        if (Math.abs(moved) > 60) go(moved > 0 ? -1 : 1);
+        swipeFrom.current = null;
+      }}
+    >
+      <div className="flex items-center justify-between pb-2">
+        <button type="button" className={arrow} aria-label="Previous month" onClick={() => go(-1)}>
           <ChevronLeft className="h-5 w-5" />
         </button>
-        <h2 className="font-semibold">{format(month, "MMMM yyyy")}</h2>
-        <button
-          type="button"
-          className="h-10 w-10 grid place-items-center rounded-full disabled:opacity-30"
-          aria-label="Next month"
-          disabled={isCurrentMonth}
-          onClick={() => setMonth(addMonths(month, 1))}
-        >
+        <h2 className="text-lg font-extrabold">{format(month, "MMMM yyyy")}</h2>
+        <button type="button" className={arrow} aria-label="Next month" disabled={isCurrentMonth} onClick={() => go(1)}>
           <ChevronRight className="h-5 w-5" />
         </button>
       </div>
-      <div className="grid grid-cols-7 text-center text-xs text-muted-foreground mb-1">
+      <div className="grid grid-cols-7 text-center text-xs font-bold text-muted-foreground mb-1">
         {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
           <span key={i}>{d}</span>
         ))}
       </div>
-      <div className="grid grid-cols-7 gap-y-1">
+      <div className="relative grid grid-cols-7 gap-y-1">
+        <SlidingPill id="calendar" className="sliding-pill--primary !rounded-2xl" />
         {Array.from({ length: getDay(month) }, (_, i) => (
           <span key={`pad-${i}`} />
         ))}
@@ -59,32 +65,24 @@ export default function HistoryCalendar({
             <button
               key={time}
               type="button"
-              disabled={!colors}
+              disabled={time > today}
               aria-pressed={isSelected}
               aria-label={`${format(date, "MMMM d")}${colors ? ", has workouts" : ""}`}
               onClick={() => onSelect(isSelected ? null : time)}
-              className={`h-10 flex flex-col items-center justify-center rounded-xl text-sm ${
-                isSelected
-                  ? "bg-primary text-primary-foreground"
-                  : colors
-                    ? "font-semibold bg-muted/50"
-                    : "text-muted-foreground/60"
+              className={`relative h-11 flex flex-col items-center justify-center rounded-2xl text-sm transition-colors ${
+                isSelected ? "text-white font-bold" : colors ? "font-bold" : "text-muted-foreground/60"
               } ${time === today && !isSelected ? "ring-1 ring-primary" : ""}`}
             >
               {date.getDate()}
               <span className="flex gap-0.5 h-1.5">
-                {colors?.slice(0, 3).map((color) => (
-                  <span
-                    key={color}
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{ background: color }}
-                  />
+                {colors?.slice(0, 4).map((color) => (
+                  <span key={color} className="h-1.5 w-1.5 rounded-full" style={{ background: isSelected ? "#fff" : color }} />
                 ))}
               </span>
             </button>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

@@ -442,7 +442,7 @@ const Settings: React.FC = () => {
       <div className="flex flex-col gap-6 pb-6">
         {/* Profile Section - Clean Apple-style */}
         <div className="relative">
-          <div className="flex items-center gap-6 p-6 apple-card shadow-sm">
+          <div className="flex items-center gap-5 py-2">
             <Avatar className="h-20 w-20 ring-2 ring-border/20">
               <AvatarImage src={profile.avatar_url} alt={profile.name} />
               <AvatarFallback className="bg-muted text-muted-foreground text-lg font-semibold">

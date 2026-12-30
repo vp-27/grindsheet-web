@@ -1,12 +1,11 @@
 import ExerciseRow, { type LiftSummary } from "@/components/home/ExerciseRow";
+import FilterBar from "@/components/home/FilterBar";
 import StrengthCard from "@/components/home/StrengthCard";
 import StreakButton from "@/components/home/StreakButton";
 import TrainingLoadButton from "@/components/insights/TrainingLoadButton";
 import Layout from "@/components/Layout";
-import CategoryChips from "@/components/ui/category-chips";
 import { useAppContext } from "@/context/useAppContext";
 import { categoryColor } from "@/utils/categoryColors";
-import { Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
 export default function Dashboard() {
@@ -79,36 +78,20 @@ export default function Dashboard() {
           )
         ) : (
           <>
-            {query === null && (
-              <StrengthCard logs={exerciseLogs} exercises={inView} color={color} />
-            )}
-
-            <div className="sticky-filter">
-              {query === null ? (
-                <>
-                  <div className="min-w-0 flex-1">
-                    <CategoryChips categories={categories} selected={categoryId} onSelect={setCategoryId} />
-                  </div>
-                  <button type="button" aria-label="Search exercises" className="chip glass !rounded-full shrink-0" onClick={() => setQuery("")}>
-                    <Search className="h-4 w-4" aria-hidden />
-                  </button>
-                </>
-              ) : (
-                <>
-                  <input
-                    autoFocus
-                    aria-label="Search exercises"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search exercises"
-                    className="glass flex-1 min-w-0 h-11 px-4 text-base outline-none"
-                  />
-                  <button type="button" aria-label="Close search" className="chip shrink-0" onClick={() => setQuery(null)}>
-                    <X className="h-4 w-4" aria-hidden />
-                  </button>
-                </>
-              )}
+            {/* folds away while searching */}
+            <div className="fold" data-folded={query !== null} {...(query !== null ? { inert: "" } : {})}>
+              <div>
+                <StrengthCard logs={exerciseLogs} exercises={inView} color={color} />
+              </div>
             </div>
+
+            <FilterBar
+              categories={categories}
+              categoryId={categoryId}
+              onCategory={setCategoryId}
+              query={query}
+              onQuery={setQuery}
+            />
 
             <div className="apple-card divide-y divide-border/60">
               {rows.map((lift) => (

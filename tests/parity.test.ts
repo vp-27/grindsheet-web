@@ -129,3 +129,13 @@ test("plates, streaks and day names", async () => {
   assert.equal(dayKind(["Legs", "Core"]), "Leg day");
   assert.equal(dayKind(["Back", "Chest"]), "Upper body");
 });
+
+test("records name every holder and your best", async () => {
+  const { liftRecords } = await import("../src/lib/records");
+  const users = ["a", "b"].map((id) => ({ id, name: id, username: id }));
+  const log = (userId: string, weight: number) => ({ id: `${userId}${weight}`, userId, exerciseId: "x", weight, timestamp: "2026-01-01T00:00:00Z" });
+  const [record] = liftRecords([log("a", 100), log("b", 120), log("a", 120)], users, [{ id: "x", name: "X", categoryId: "c" }], "a");
+  assert.equal(record.weight, 120);
+  assert.equal(record.holders.length, 2);
+  assert.equal(record.mine, 120);
+});

@@ -211,16 +211,60 @@
   z-index: 1;
 }
 
+/* The category row. It only gets a backdrop once it is pinned over the list. */
 .sticky-filter {
   position: sticky;
-  top: 0;
+  top: -1px;
   z-index: 10;
   display: flex;
   align-items: center;
   gap: 0.25rem;
   margin: 0 -1rem;
   padding: 0.5rem 1rem;
-  background: hsl(var(--background) / 0.75);
+  transition: background-color 0.25s;
+}
+.sticky-filter[data-stuck="true"] {
+  background: hsl(var(--background) / 0.82);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
+}
+/* the round search button grows into the field */
+.filter-chips,
+.filter-search {
+  min-width: 0;
+  transition: flex-grow 0.38s cubic-bezier(0.3, 1.1, 0.4, 1), opacity 0.2s;
+}
+.filter-chips {
+  flex: 1 1 0;
+  overflow: hidden;
+}
+.filter-search {
+  flex: 0 0 2.75rem;
+  display: flex;
+  align-items: center;
+  height: 2.75rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: hsl(var(--muted) / 0.7);
+}
+.sticky-filter[data-searching="true"] .filter-chips {
+  flex-grow: 0.0001;
+  opacity: 0;
+}
+.sticky-filter[data-searching="true"] .filter-search {
+  flex-grow: 1;
+}
+.fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.38s cubic-bezier(0.3, 1, 0.4, 1), opacity 0.25s, margin 0.38s;
+}
+.fold > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.fold[data-folded="true"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-bottom: -0.75rem;
 }

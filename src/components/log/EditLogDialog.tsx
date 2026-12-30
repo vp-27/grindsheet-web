@@ -7,6 +7,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { useAppContext } from "@/context/useAppContext";
 import { useToast } from "@/hooks/use-toast";
+import { useDeleteLog } from "@/hooks/useDeleteLog";
+import { categoryColor } from "@/utils/categoryColors";
 import { useWeightUnit } from "@/hooks/useWeightUnit";
 import { editableWeight, toLbs } from "@/lib/weight";
 import type { ExerciseLog } from "@/types";
@@ -15,7 +17,10 @@ import { useState } from "react";
 import SetsRepsFields, { MAX_REPS, MAX_SETS, parseCount } from "./SetsRepsFields";
 
 function EditForm({ log, onClose }: { log: ExerciseLog; onClose: () => void }) {
-  const { updateExerciseLog } = useAppContext();
+  const { updateExerciseLog, exercises, categories } = useAppContext();
+  const remove = useDeleteLog();
+  const exercise = exercises.find((e) => e.id === log.exerciseId);
+  const category = categories.find((c) => c.id === exercise?.categoryId);
   const { toast } = useToast();
   const unit = useWeightUnit();
   const initialWeight = editableWeight(log.weight, unit);
@@ -62,8 +67,8 @@ function EditForm({ log, onClose }: { log: ExerciseLog; onClose: () => void }) {
   return (
     <form onSubmit={save}>
       <div className="enhanced-dialog-header">
-        <DialogTitle className="enhanced-dialog-title">
-          Edit Exercise Log
+        <DialogTitle className="enhanced-dialog-title" style={{ color: categoryColor(category?.name) }}>
+          {exercise?.name ?? "Edit log"}
         </DialogTitle>
         <DialogDescription className="enhanced-dialog-description">
           {format(new Date(log.timestamp), "EEEE, MMMM d, yyyy 'at' h:mm a")}
@@ -120,6 +125,13 @@ function EditForm({ log, onClose }: { log: ExerciseLog; onClose: () => void }) {
           disabled={saving}
         >
           {saving ? "Updating..." : "Update Log"}
+        </button>
+        <button
+          type="button"
+          className="min-h-11 text-sm font-semibold text-red-500"
+          onClick={() => void remove(log.id).then((gone) => gone && onClose())}
+        >
+          Delete log
         </button>
       </div>
     </form>

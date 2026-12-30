@@ -32,9 +32,9 @@ interface LayoutProps {
 
 const TABS = [
   { to: "/", label: "Home", outline: HomeOutline, solid: HomeIcon, also: [] as string[] },
-  { to: "/tournament", label: "Compete", outline: TrophyOutline, solid: TrophyIcon, also: [] },
+  { to: "/tournament", label: "Compete", outline: TrophyOutline, solid: TrophyIcon, also: ["/pr-records"] },
   null,
-  { to: "/history", label: "History", outline: ClockOutline, solid: ClockIcon, also: ["/pr-records"] },
+  { to: "/history", label: "History", outline: ClockOutline, solid: ClockIcon, also: [] },
   { to: "/settings", label: "Settings", outline: CogOutline, solid: Cog6ToothIcon, also: [] },
 ];
 

@@ -1,3 +1,5 @@
+import { useAppContext } from "@/context/useAppContext";
+import { categoryColor } from "@/utils/categoryColors";
 import { signedPercent } from "@/components/insights/signed-percent";
 import {
   Dialog,
@@ -19,6 +21,11 @@ export default function StrengthBreakdown({
   onOpenChange: (open: boolean) => void;
 }) {
   const unit = useWeightUnit();
+  const { exercises, categories } = useAppContext();
+  const colorOf = (exerciseId: string) => {
+    const categoryId = exercises.find((e) => e.id === exerciseId)?.categoryId;
+    return categoryColor(categories.find((c) => c.id === categoryId)?.name);
+  };
   const groups: [string, LiftChange[]][] = [
     ["Up", trend.lifts.filter((l) => l.change > 0)],
     ["Holding", trend.lifts.filter((l) => l.change === 0)],
@@ -46,7 +53,9 @@ export default function StrengthBreakdown({
                     className="flex justify-between gap-3 py-1.5 border-b border-border/40 last:border-0"
                   >
                     <div className="min-w-0">
-                      <p className="truncate">{lift.name}</p>
+                      <p className="truncate font-bold" style={{ color: colorOf(lift.id) }}>
+                          {lift.name}
+                        </p>
                       <p className="text-xs text-muted-foreground">
                         {formatWeight(lift.startWeight, unit)} →{" "}
                         {formatWeight(lift.currentWeight, unit)} {unit}

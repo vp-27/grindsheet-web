@@ -1,3 +1,5 @@
+import { useAppContext } from "@/context/useAppContext";
+import { categoryColor } from "@/utils/categoryColors";
 import { Input } from "@/components/ui/input";
 import type { NewLog } from "@/context/AppContext";
 import { useWeightUnit } from "@/hooks/useWeightUnit";
@@ -32,6 +34,12 @@ export default function WorkoutReview({
   onSave: (logs: NewLog[]) => Promise<void>;
 }) {
   const unit = useWeightUnit();
+  const { categories } = useAppContext();
+  const colorOf = (id: string) => {
+    const categoryId = exercises.find((e) => e.id === id)?.categoryId;
+    const name = categories.find((c) => c.id === categoryId)?.name;
+    return name ? categoryColor(name) : undefined;
+  };
   const [entries, setEntries] = useState<ReviewEntry[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -107,7 +115,8 @@ export default function WorkoutReview({
                 isAmbiguous: false,
               })
             }
-            className="w-full h-11 rounded-lg border border-border bg-card px-2"
+            className="w-full h-11 rounded-lg border border-border bg-card px-2 font-bold"
+            style={{ color: colorOf(entry.exerciseId) }}
           >
             <option value="">Choose an exercise</option>
             {exercises.map((exercise) => (
