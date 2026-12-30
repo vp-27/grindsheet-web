@@ -1,3 +1,4 @@
+import { useLast } from "@/hooks/useLast";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { CategoryDialog, ExerciseDialog } from "@/components/ui/shared-dialogs";
 import { useAuth } from "@/context/AuthContext";
@@ -28,7 +29,10 @@ export default function Library({ kind, onClose }: { kind: LibraryKind | null; o
     if (kind) void loadShared();
   }, [kind, loadShared]);
 
-  const isCategories = kind === "categories";
+  // what the sheets show while they slide away
+  const shownKind = useLast(kind);
+  const shownEditing = useLast(editing);
+  const isCategories = shownKind === "categories";
   const categoryOf = new Map(categories.map((c) => [c.id, c.name]));
   const items = isCategories
     ? categories.map((c) => {
@@ -66,8 +70,8 @@ export default function Library({ kind, onClose }: { kind: LibraryKind | null; o
     setEditing(null);
     void refreshData();
   };
-  const category = categories.find((c) => c.id === editing);
-  const exercise = exercises.find((e) => e.id === editing);
+  const category = categories.find((c) => c.id === shownEditing);
+  const exercise = exercises.find((e) => e.id === shownEditing);
   const rows = categories.map((c) => ({ ...c, user_id: null, created_at: "", description: c.description ?? null }));
 
   return (
@@ -117,7 +121,7 @@ export default function Library({ kind, onClose }: { kind: LibraryKind | null; o
         onSuccess={saved}
       />
       <ExerciseDialog
-        isOpen={editing !== null && kind === "exercises"}
+        isOpen={editing !== null && shownKind === "exercises"}
         onOpenChange={(open) => !open && setEditing(null)}
         editingExercise={
           exercise && {

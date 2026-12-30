@@ -1,3 +1,4 @@
+import { useLast } from "@/hooks/useLast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,7 @@ export default function ProfileHeader() {
   const { profile, updateProfile } = useAuth();
   const { toast } = useToast();
   const [form, setForm] = useState<Record<(typeof FIELDS)[number][0], string> | null>(null);
+  const shown = useLast(form);
   if (!profile) return null;
 
   const save = async (e: React.FormEvent) => {
@@ -54,15 +56,15 @@ export default function ProfileHeader() {
         <DialogContent className="app-dialog text-left">
           <DialogTitle>Edit profile</DialogTitle>
           <DialogDescription>Friends see this on Compete.</DialogDescription>
-          {form && (
+          {shown && (
             <form onSubmit={save} className="space-y-3">
               {FIELDS.map(([key, label, hint]) => (
                 <label key={key} className="block space-y-1.5 text-sm font-semibold">
                   {label}
                   <Input
-                    value={form[key]}
+                    value={shown[key]}
                     placeholder={hint}
-                    onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                    onChange={(e) => setForm({ ...shown, [key]: e.target.value })}
                     className="h-12 rounded-2xl text-base font-normal"
                   />
                 </label>

@@ -49,10 +49,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.classList.toggle("dark", isDark);
     root.style.colorScheme = isDark ? "dark" : "light";
-    root.style.background = isDark ? "#000000" : "#f8fafc";
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", isDark ? "#000000" : "#f8fafc");
     updateFavicon(isDark);
   }, [theme, isDark]);
   return (

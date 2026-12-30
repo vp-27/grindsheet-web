@@ -12,6 +12,11 @@
       content="Track your fitness progress with friends"
     />
 
+    <!-- shown until the app's stylesheet loads -->
+    <style>
+      html { background: #f7f5f3; }
+      html.dark { background: #090807; }
+    </style>
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#f8fafc" id="initial-theme-color" />
 
@@ -30,13 +35,10 @@
             ((!theme || theme === "system") &&
               window.matchMedia("(prefers-color-scheme: dark)").matches);
           var html = document.documentElement;
-          var body = document.body;
           var color = isDark ? "#000000" : "#f8fafc";
 
           if (isDark) html.classList.add("dark");
           html.style.colorScheme = isDark ? "dark" : "light";
-          html.style.background = color;
-          if (body) body.style.background = color;
 
           // Set or update theme-color meta
           var meta = document.querySelector('meta[name="theme-color"]');

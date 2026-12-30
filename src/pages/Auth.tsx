@@ -1,3 +1,4 @@
+import { useBrowserColor } from "@/hooks/useBrowserColor";
 import SlidingPill from "@/components/ui/sliding-pill";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -33,6 +34,7 @@ export default function Auth() {
     isDemo,
   } = useAuth();
   const navigate = useNavigate();
+  useBrowserColor();
   const { pathname, search } = useLocation();
   const recovery = pathname === "/reset-password";
   const [mode, setMode] = useState<Mode>(() =>

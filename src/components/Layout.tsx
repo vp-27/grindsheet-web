@@ -1,3 +1,4 @@
+import { useBrowserColor } from "@/hooks/useBrowserColor";
 import SlidingPill from "@/components/ui/sliding-pill";
 import AddExerciseModal from "@/components/log/AddExerciseModal";
 import { useAuth } from "@/context/AuthContext";
@@ -6,7 +7,7 @@ import { useCommunityData } from "@/hooks/useCommunityData";
 import { useTournamentRanking } from "@/hooks/useTournamentRanking";
 import { cn } from "@/lib/utils";
 import { ClockCounterClockwise, Crown, GearSix, House, Medal, Trophy } from "@phosphor-icons/react";
-import React, { useLayoutEffect, useState } from "react";
+import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 interface LayoutProps {
@@ -54,14 +55,7 @@ export default function Layout({ children, title, categoryColor, headerActions, 
   const { pathname } = useLocation();
   const [internalOpen, setInternalOpen] = useState(false);
   const open = logSheet?.open || internalOpen;
-  // The background glow lives outside the page, so it can blend between colours
-  useLayoutEffect(() => {
-    const root = document.documentElement.style;
-    if (categoryColor) root.setProperty("--ambient", categoryColor);
-    return () => {
-      root.removeProperty("--ambient");
-    };
-  }, [categoryColor]);
+  useBrowserColor(categoryColor);
   const setOpen = (next: boolean) => {
     setInternalOpen(next);
     logSheet?.onOpenChange(next);

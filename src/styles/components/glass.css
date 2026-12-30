@@ -24,21 +24,20 @@
 .app-shell {
   position: relative;
 }
-/* a stacking context keeps the glow above the body's own background */
-body {
-  position: relative;
-  isolation: isolate;
+/* The glow is the page background itself, starting solid at the very top, so
+   Safari's status bar (which samples it) is the same colour as the page. */
+:root {
+  --top: color-mix(in srgb, var(--ambient) 14%, hsl(var(--background)));
 }
-body::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 60dvh;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(60% 55% at 12% 0%, color-mix(in srgb, var(--ambient) 24%, transparent), transparent 100%),
-    radial-gradient(50% 45% at 100% 8%, color-mix(in srgb, var(--ambient) 15%, transparent), transparent 100%);
+:root.dark {
+  --top: color-mix(in srgb, var(--ambient) 20%, hsl(var(--background)));
+}
+html:root {
+  background-color: var(--top);
+}
+html:root body {
+  background-color: var(--top);
+  background-image: linear-gradient(180deg, var(--top) env(safe-area-inset-top, 0px), hsl(var(--background)) 60dvh);
 }
 
 /* The one primary action: a solid, deep orange */

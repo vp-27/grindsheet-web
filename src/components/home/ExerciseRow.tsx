@@ -1,3 +1,4 @@
+import { Trophy } from "@phosphor-icons/react";
 import { useWeightUnit } from "@/hooks/useWeightUnit";
 import { formatWeight } from "@/lib/weight";
 import { Link } from "react-router-dom";
@@ -35,19 +36,22 @@ export default function ExerciseRow({ lift }: { lift: LiftSummary }) {
   return (
     <Link to={`/exercise-detail?exercise=${lift.id}`} className="flex items-center gap-3 px-4 py-3.5">
       <span className="flex-1 min-w-0">
-        <span className="block truncate font-bold" style={{ color: lift.color }}>
-          {lift.name}
+        <span className="flex items-center gap-1.5">
+          <span className="truncate font-bold" style={{ color: lift.color }}>
+            {lift.name}
+          </span>
+          {isRecord && (
+            <span className="flex shrink-0 items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-extrabold text-muted-foreground">
+              <Trophy className="h-3 w-3" weight="fill" aria-hidden />
+              PR
+            </span>
+          )}
         </span>
         <span className="numeral text-2xl font-extrabold">{formatWeight(current, unit)}</span>
         <span className="text-xs font-semibold text-muted-foreground ml-1">{unit}</span>
       </span>
       <Sparkline values={lift.weights.slice(-6)} color={lift.color} />
       <span className="w-14 text-right">
-        {isRecord && (
-          <span className="inline-block rounded-full bg-amber-500/15 px-2 text-[10px] font-extrabold text-amber-600 dark:text-amber-400">
-            PR
-          </span>
-        )}
         <span
           className={`block numeral text-xs font-bold ${
             change > 0 ? "text-emerald-600 dark:text-emerald-400" : change < 0 ? "text-red-500" : "text-muted-foreground"

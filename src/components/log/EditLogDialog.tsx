@@ -1,3 +1,4 @@
+import { useLast } from "@/hooks/useLast";
 import {
   Dialog,
   DialogContent,
@@ -156,10 +157,11 @@ export default function EditLogDialog({
   log: ExerciseLog | null;
   onClose: () => void;
 }) {
+  const shown = useLast(log);
   return (
     <Dialog open={!!log} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="enhanced-dialog-content">
-        {log && <EditForm key={log.id} log={log} onClose={onClose} />}
+        {shown && <EditForm key={shown.id} log={shown} onClose={onClose} />}
       </DialogContent>
     </Dialog>
   );
