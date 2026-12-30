@@ -1,3 +1,4 @@
+import { nameKey } from "@/lib/workout/matcher";
 import type { Row } from "@/lib/app-data";
 import type { Category } from "@/types";
 import React from "react";
@@ -14,7 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "@/lib/toast-utils";
-import { saveRow } from "@/lib/app-data";
+import { getRows, saveRow } from "@/lib/app-data";
 
 interface CategoryFormData {
   name: string;
@@ -154,7 +155,7 @@ export const CategoryDialog: React.FC<CategoryDialogProps> = ({
             </button>
             <button
               type="submit"
-              className="enhanced-button-primary"
+              className="enhanced-button-primary ember"
               disabled={form.formState.isSubmitting}
             >
               {editingCategory ? "Update Category" : "Add Category"}
@@ -201,6 +202,27 @@ export const ExerciseDialog: React.FC<ExerciseDialogProps> = ({
 
   const handleSubmit = async (data: ExerciseFormData) => {
     try {
+      // Names are shared, so check the latest list: another device may have
+      // added this one since it was loaded.
+      const current = await getRows("exercises");
+      if (current.error) throw new Error(current.error.message);
+      const duplicate = current.data?.find(
+        (row) =>
+          row.id !== editingExercise?.id &&
+          nameKey(row.name) === nameKey(data.name),
+      );
+      if (duplicate) {
+        if (editingExercise)
+          throw new Error(`“${duplicate.name}” already exists.`);
+        toast.success({
+          title: "Already in your list",
+          description: `Using “${duplicate.name}”.`,
+        });
+        onOpenChange(false);
+        onSuccess?.(duplicate);
+        return;
+      }
+
       const response = await saveRow(
         "exercises",
         {
@@ -310,7 +332,7 @@ export const ExerciseDialog: React.FC<ExerciseDialogProps> = ({
             </button>
             <button
               type="submit"
-              className="enhanced-button-primary"
+              className="enhanced-button-primary ember"
               disabled={form.formState.isSubmitting}
             >
               {editingExercise ? "Update Exercise" : "Add Exercise"}

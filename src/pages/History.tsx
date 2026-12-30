@@ -1,687 +1,124 @@
-import ExerciseLogCard from "@/components/ExerciseLogCard";
+import HistoryCalendar from "@/components/history/HistoryCalendar";
 import Layout from "@/components/Layout";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { useAuth } from "@/context/AuthContext";
+import LogList from "@/components/log/LogList";
 import { useAppContext } from "@/context/useAppContext";
-import { useToast } from "@/hooks/use-toast";
-import "@/styles/index.css";
-import type { ExerciseLog } from "@/types";
-import { getCategoryChartColors } from "@/utils/categoryColors";
-import { format, isThisWeek, subDays } from "date-fns";
-import { Activity, Search, X } from "lucide-react";
-import React, { useCallback, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { dayKind } from "@/lib/day-kind";
+import { startOfDay } from "@/lib/strength-trend";
+import { categoryColor } from "@/utils/categoryColors";
+import { format, isToday, isYesterday } from "date-fns";
+import { MagnifyingGlass as Search, X } from "@phosphor-icons/react";
+import { useMemo, useState } from "react";
 
-const History = () => {
-  const {
-    exerciseLogs,
-    exercises,
-    categories,
-    updateExerciseLog,
-    deleteExerciseLog,
-  } = useAppContext();
-  const { profile } = useAuth();
-  const { toast } = useToast();
-  const navigate = useNavigate();
+const dayName = (day: number) =>
+  isToday(day) ? "Today" : isYesterday(day) ? "Yesterday" : format(day, "EEEE, MMM d");
 
-  // State for filters and search
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("all");
-  const [timeFilter, setTimeFilter] = useState("all"); // all, week, month, 3months
-  const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
-  const [showFilters, setShowFilters] = useState(false);
+export default function History() {
+  const { exerciseLogs, exercises, categories, loading, error } = useAppContext();
+  const [query, setQuery] = useState("");
+  const [day, setDay] = useState<number | null>(null);
+  const [days, setDays] = useState(14);
 
-  // Edit dialog state
-  const [editLog, setEditLog] = useState(null);
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [editForm, setEditForm] = useState({ weight: "", note: "" });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const categoryOf = useMemo(() => {
+    const byId = new Map(categories.map((c) => [c.id, c.name]));
+    return new Map(exercises.map((e) => [e.id, { name: e.name, category: byId.get(e.categoryId) ?? "" }]));
+  }, [categories, exercises]);
 
-  // Get category colors
-  const chartColors = getCategoryChartColors();
-  const getCategoryColor = (categoryIndex: number) => {
-    return chartColors[categoryIndex % chartColors.length];
-  };
-
-  // Helper functions
-  const getExerciseName = useCallback(
-    (exerciseId: string) => {
-      const exercise = exercises.find((e) => e.id === exerciseId);
-      return exercise?.name || "Unknown Exercise";
-    },
-    [exercises],
-  );
-
-  const getCategoryForExercise = useCallback(
-    (exerciseId: string) => {
-      const exercise = exercises.find((e) => e.id === exerciseId);
-      if (!exercise) return null;
-      return categories.find((c) => c.id === exercise.categoryId);
-    },
-    [exercises, categories],
-  );
-
-  // Filter and search logic
-  const filteredLogs = useMemo(() => {
-    let filtered = [...exerciseLogs];
-
-    // Search filter
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter((log) => {
-        const exerciseName = getExerciseName(log.exerciseId).toLowerCase();
-        const category = getCategoryForExercise(log.exerciseId);
-        const categoryName = category?.name.toLowerCase() || "";
-        const note = log.note?.toLowerCase() || "";
-
-        return (
-          exerciseName.includes(query) ||
-          categoryName.includes(query) ||
-          note.includes(query)
-        );
-      });
+  const dayColors = useMemo(() => {
+    const result = new Map<number, string[]>();
+    for (const log of exerciseLogs) {
+      const key = startOfDay(log.timestamp);
+      const colors = result.get(key) ?? [];
+      const color = categoryColor(categoryOf.get(log.exerciseId)?.category);
+      if (!colors.includes(color)) colors.push(color);
+      result.set(key, colors);
     }
+    return result;
+  }, [exerciseLogs, categoryOf]);
 
-    // Category filter
-    if (selectedCategory !== "all") {
-      filtered = filtered.filter((log) => {
-        const category = getCategoryForExercise(log.exerciseId);
-        return category?.id === selectedCategory;
-      });
+  const groups = useMemo(() => {
+    const search = query.trim().toLowerCase();
+    const result = new Map<number, typeof exerciseLogs>();
+    for (const log of exerciseLogs) {
+      const info = categoryOf.get(log.exerciseId);
+      const key = startOfDay(log.timestamp);
+      if (day !== null && key !== day) continue;
+      if (search && ![info?.name, info?.category, log.note].some((t) => t?.toLowerCase().includes(search))) continue;
+      result.set(key, [...(result.get(key) ?? []), log]);
     }
-
-    // Time filter
-    if (timeFilter !== "all") {
-      const now = new Date();
-      const cutoffDate = new Date();
-
-      switch (timeFilter) {
-        case "week":
-          cutoffDate.setDate(now.getDate() - 7);
-          break;
-        case "month":
-          cutoffDate.setMonth(now.getMonth() - 1);
-          break;
-        case "3months":
-          cutoffDate.setMonth(now.getMonth() - 3);
-          break;
-      }
-
-      filtered = filtered.filter((log) => {
-        const logDate = new Date(log.timestamp);
-        return logDate >= cutoffDate;
-      });
-    }
-
-    // Sort
-    filtered.sort((a, b) => {
-      const dateA = new Date(a.timestamp);
-      const dateB = new Date(b.timestamp);
-      return sortOrder === "newest"
-        ? dateB.getTime() - dateA.getTime()
-        : dateA.getTime() - dateB.getTime();
-    });
-
-    return filtered;
-  }, [
-    exerciseLogs,
-    searchQuery,
-    selectedCategory,
-    timeFilter,
-    sortOrder,
-    getCategoryForExercise,
-    getExerciseName,
-  ]);
-
-  // Group logs by date
-  const groupedLogs = useMemo(() => {
-    const grouped = {};
-
-    filteredLogs.forEach((log) => {
-      const dateKey = format(new Date(log.timestamp), "yyyy-MM-dd");
-      if (!grouped[dateKey]) {
-        grouped[dateKey] = [];
-      }
-      grouped[dateKey].push(log);
-    });
-
-    return grouped;
-  }, [filteredLogs]);
-
-  // Get sorted dates
-  const sortedDates = useMemo(() => {
-    return Object.keys(groupedLogs).sort((a, b) => {
-      return sortOrder === "newest"
-        ? new Date(b).getTime() - new Date(a).getTime()
-        : new Date(a).getTime() - new Date(b).getTime();
-    });
-  }, [groupedLogs, sortOrder]);
-
-  // Stats for the header
-  const stats = useMemo(() => {
-    const totalWorkouts = filteredLogs.length;
-    const uniqueDays = new Set(
-      filteredLogs.map((log) => format(new Date(log.timestamp), "yyyy-MM-dd")),
-    ).size;
-    const recentWorkouts = filteredLogs.filter((log) => {
-      const logDate = new Date(log.timestamp);
-      return logDate >= subDays(new Date(), 7);
-    }).length;
-
-    return { totalWorkouts, uniqueDays, recentWorkouts };
-  }, [filteredLogs]);
-
-  // Handle exercise click
-  const handleExerciseClick = (exerciseId: string) => {
-    navigate(`/exercise-detail?exercise=${exerciseId}`);
-  };
-
-  // Edit dialog handlers
-  const openEditDialog = (log: ExerciseLog) => {
-    setEditLog(log);
-    setEditForm({ weight: log.weight.toString(), note: log.note || "" });
-    setEditDialogOpen(true);
-  };
-
-  const handleEditChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => {
-    const { name, value } = e.target;
-
-    if (name === "weight") {
-      if (value === "" || /^\d*\.?\d*$/.test(value)) {
-        setEditForm({ ...editForm, [name]: value });
-      }
-    } else {
-      setEditForm({ ...editForm, [name]: value });
-    }
-  };
-
-  const handleEditSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editLog) return;
-
-    const weightValue = parseFloat(editForm.weight);
-    if (!editForm.weight || isNaN(weightValue) || weightValue < 0) {
-      toast({
-        title: "Invalid weight",
-        description: "Please enter a valid weight value.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    try {
-      await updateExerciseLog({
-        ...editLog,
-        weight: weightValue,
-        note: editForm.note,
-      });
-
-      toast({
-        title: "Log updated",
-        description: "Your exercise log has been updated successfully!",
-      });
-
-      setEditDialogOpen(false);
-      setEditLog(null);
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Failed to update log. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleDelete = async (logId: string) => {
-    if (
-      window.confirm(
-        "Are you sure you want to delete this log? This action cannot be undone.",
-      )
-    ) {
-      try {
-        await deleteExerciseLog(logId);
-        toast({
-          title: "Log deleted",
-          description: "Your exercise log has been deleted successfully.",
-        });
-      } catch (error) {
-        toast({
-          title: "Error",
-          description: "Failed to delete log. Please try again.",
-          variant: "destructive",
-        });
-      }
-    }
-  };
-
-  // Clear all filters
-  const clearFilters = () => {
-    setSearchQuery("");
-    setSelectedCategory("all");
-    setTimeFilter("all");
-    setSortOrder("newest");
-  };
-
-  const hasActiveFilters =
-    searchQuery ||
-    selectedCategory !== "all" ||
-    timeFilter !== "all" ||
-    sortOrder !== "newest";
+    return [...result];
+  }, [exerciseLogs, categoryOf, query, day]);
 
   return (
     <Layout title="History">
-      <div className="flex flex-col gap-6 pb-6">
-        {/* Clean Header with Stats */}
-        <div className="space-y-4">
-          {/* Removed header stats and filter button, only keep search and filters below */}
-          {/* Apple Health Style Search */}
-          <div className="relative">
-            <div className="apple-health-card p-0">
-              <div className="relative">
-                <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none">
-                  <Search className="h-5 w-5 text-muted-foreground/60" />
-                </div>
-                <input
-                  type="text"
-                  placeholder="Search exercises, categories, or notes..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-12 pl-12 pr-12 text-base bg-transparent border-0 rounded-xl
-                           text-foreground placeholder:text-muted-foreground/60
-                           transition-all duration-200 ease-out
-                           focus:outline-none focus:ring-2 focus:ring-blue-500/30
-                           md:text-sm"
-                />
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery("")}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 p-1.5 rounded-lg
-                             text-muted-foreground/60 hover:text-muted-foreground hover:bg-muted/30
-                             transition-all duration-200 ease-out"
-                    aria-label="Clear search"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Filters Panel */}
-          {showFilters && (
-            <Card>
-              <CardContent className="p-4">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {/* Category Filter */}
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium">Category</Label>
-                    <Select
-                      value={selectedCategory}
-                      onValueChange={setSelectedCategory}
-                    >
-                      <SelectTrigger className="rounded-xl">
-                        <SelectValue placeholder="All categories" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All Categories</SelectItem>
-                        {categories.map((category) => (
-                          <SelectItem key={category.id} value={category.id}>
-                            {category.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {/* Time Filter */}
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium">Time Period</Label>
-                    <Select value={timeFilter} onValueChange={setTimeFilter}>
-                      <SelectTrigger className="rounded-xl">
-                        <SelectValue placeholder="All time" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All Time</SelectItem>
-                        <SelectItem value="week">Past Week</SelectItem>
-                        <SelectItem value="month">Past Month</SelectItem>
-                        <SelectItem value="3months">Past 3 Months</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  {/* Sort Order */}
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium">Sort By</Label>
-                    <Select
-                      value={sortOrder}
-                      onValueChange={(value: "newest" | "oldest") =>
-                        setSortOrder(value)
-                      }
-                    >
-                      <SelectTrigger className="rounded-xl">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="newest">Newest First</SelectItem>
-                        <SelectItem value="oldest">Oldest First</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                {/* Clear Filters */}
-                {hasActiveFilters && (
-                  <div className="mt-4 pt-4 border-t border-border/50">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={clearFilters}
-                      className="rounded-xl flex items-center gap-2"
-                    >
-                      <X className="h-4 w-4" />
-                      Clear All Filters
-                    </Button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          )}
+      <div className="flex flex-col gap-3 pb-6">
+        {!!exerciseLogs.length && <HistoryCalendar dayColors={dayColors} selected={day} onSelect={setDay} />}
+        <div className="glass-control rounded-full flex items-center gap-2 px-4">
+          <Search className="h-4 w-4 text-muted-foreground" aria-hidden />
+          <input
+            aria-label="Search history"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Exercises, categories, notes"
+            className="flex-1 min-w-0 h-11 bg-transparent text-base outline-none"
+          />
         </div>
-
-        {/* Empty State */}
-        {exerciseLogs.length === 0 && (
-          <Card>
-            <CardContent className="p-12 text-center">
-              <Activity className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                No Exercise History
-              </h3>
-              <p className="text-muted-foreground">
-                Start logging exercises to see your exercise history here!
-              </p>
-            </CardContent>
-          </Card>
+        {day !== null && (
+          <button type="button" className="chip self-start bg-muted/60" onClick={() => setDay(null)}>
+            Showing {dayName(day)} <X className="h-4 w-4" aria-hidden />
+          </button>
         )}
 
-        {/* No Results */}
-        {exerciseLogs.length > 0 && filteredLogs.length === 0 && (
-          <Card>
-            <CardContent className="p-12 text-center">
-              <Search className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                No Results Found
-              </h3>
-              <p className="text-muted-foreground mb-4">
-                Try adjusting your search or filters to find what you're looking
-                for.
-              </p>
-              <Button
-                variant="outline"
-                onClick={clearFilters}
-                className="rounded-xl"
-              >
-                Clear Filters
-              </Button>
-            </CardContent>
-          </Card>
+        {loading && !exerciseLogs.length && (
+          <p role="status" className="text-center text-muted-foreground">Loading your history…</p>
+        )}
+        {!loading && !error && !exerciseLogs.length && (
+          <p className="apple-card p-8 text-center text-muted-foreground">Your workouts will show up here after the first log.</p>
+        )}
+        {!!exerciseLogs.length && !groups.length && (
+          <p className="apple-card p-8 text-center text-muted-foreground">
+            {day !== null && !query ? `Rest day. Nothing logged on ${dayName(day)}.` : "Nothing matches that search."}
+          </p>
         )}
 
-        {/* Workout History */}
-        {filteredLogs.length > 0 && (
-          <div className="space-y-8">
-            {sortedDates.map((dateKey, idx) => {
-              const dayLogs = groupedLogs[dateKey];
-              // Fix date parsing - use the first log's timestamp to avoid timezone issues
-              const date = new Date(dayLogs[0].timestamp);
-              const isToday = new Date().toDateString() === date.toDateString();
-              const isThisWeekDate = isThisWeek(date);
-
-              // Fixed category priority weights
-              const categoryWeights = {
-                chest: 3,
-                back: 3,
-                legs: 3,
-                shoulders: 2,
-                arms: 1,
-                core: 0,
-              };
-
-              // Get unique categories for this day
-              const dayCategories = [
-                ...new Set(
-                  dayLogs
-                    .map((log) => {
-                      const category = getCategoryForExercise(log.exerciseId);
-                      return category?.id;
-                    })
-                    .filter(Boolean),
-                ),
-              ];
-
-              // Sort categories by fixed weight (descending), then alphabetically
-              const sortedCategories = dayCategories.sort((a, b) => {
-                const categoryA = categories.find((cat) => cat.id === a);
-                const categoryB = categories.find((cat) => cat.id === b);
-                const weightA =
-                  categoryWeights[categoryA?.name?.toLowerCase()] || 0;
-                const weightB =
-                  categoryWeights[categoryB?.name?.toLowerCase()] || 0;
-
-                if (weightB !== weightA) return weightB - weightA; // Higher weight first
-                const nameA = categoryA?.name || "";
-                const nameB = categoryB?.name || "";
-                return nameA.localeCompare(nameB); // Alphabetical as tiebreaker
-              });
-
-              // Create gradient colors for the badge (using sorted order)
-              const categoryColors = sortedCategories.map((catId) => {
-                const categoryIndex = categories.findIndex(
-                  (cat) => cat.id === catId,
-                );
-                return categoryIndex >= 0
-                  ? getCategoryColor(categoryIndex)
-                  : "#10b981";
-              });
-
-              // Get category names for badge text (prioritized by fixed weights)
-              const categoryNames = sortedCategories
-                .map(
-                  (catId) => categories.find((cat) => cat.id === catId)?.name,
-                )
-                .filter(Boolean);
-
-              // Create display text with +X after 3 categories
-              const badgeText =
-                categoryNames.length > 3
-                  ? `${categoryNames.slice(0, 3).join("/")}+${categoryNames.length - 3}`
-                  : categoryNames.join("/");
-
-              // Create gradient string
-              const gradientBackground =
-                categoryColors.length > 1
-                  ? `linear-gradient(45deg, ${categoryColors.join(", ")})`
-                  : categoryColors[0] || "transparent";
-
-              return (
-                <div key={dateKey} className="space-y-4">
-                  {/* Date Header with category hint */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-lg font-semibold text-foreground">
-                        {isToday
-                          ? "Today"
-                          : isThisWeekDate
-                            ? format(date, "EEEE")
-                            : format(date, "EEEE, MMM d, yyyy")}
-                      </h2>
-                    </div>
-                    <div
-                      className="px-3 py-1 rounded-full text-xs font-medium text-white shadow-sm"
-                      style={{ background: gradientBackground }}
-                      title={`${dayLogs.length} workout${dayLogs.length !== 1 ? "s" : ""} • Categories: ${categoryNames.join(", ")}`}
-                    >
-                      {badgeText}
-                    </div>
-                  </div>
-
-                  {/* Workout Cards */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {dayLogs.map((log) => {
-                      const exerciseName = getExerciseName(log.exerciseId);
-                      const category = getCategoryForExercise(log.exerciseId);
-                      const categoryIndex = categories.findIndex(
-                        (cat) => cat.id === category?.id,
-                      );
-                      const categoryColor =
-                        categoryIndex >= 0
-                          ? getCategoryColor(categoryIndex)
-                          : "#10b981";
-
-                      return (
-                        <div
-                          key={log.id}
-                          className="group cursor-pointer"
-                          onClick={() => handleExerciseClick(log.exerciseId)}
-                        >
-                          <ExerciseLogCard
-                            log={log}
-                            exerciseName={exerciseName}
-                            categoryColor={categoryColor}
-                            showExerciseName={true}
-                            showDate={false}
-                            showTime={true}
-                            onEdit={() => openEditDialog(log)}
-                            onDelete={() => handleDelete(log.id)}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Workout Count at Bottom */}
-                  <div className="text-center">
-                    <div className="text-xs text-muted-foreground">
-                      {dayLogs.length} exercise{dayLogs.length !== 1 ? "s" : ""}
-                    </div>
-                  </div>
-
-                  {/* Add extra space between days */}
-                  {idx < sortedDates.length - 1 && (
-                    <div className="h-8 md:h-12" />
-                  )}
-                </div>
-              );
-            })}
-          </div>
+        <div key={day ?? "all"} className="swap flex flex-col gap-3">
+        {groups.slice(0, days).map(([key, logs]) => {
+          // most-trained category first
+          const counts = new Map<string, number>();
+          for (const log of logs) {
+            const name = categoryOf.get(log.exerciseId)?.category;
+            if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
+          }
+          const names = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([n]) => n);
+          const kind = dayKind(names);
+          const tints = names.slice(0, 4).map((n) => `${categoryColor(n)}59`);
+          const count = new Set(logs.map((l) => l.exerciseId)).size;
+          return (
+            <section key={key} className="space-y-1.5 pt-2">
+              <h2 className="flex items-center gap-2 px-1">
+                <span className="font-extrabold">{dayName(key)}</span>
+                <span className="text-xs text-muted-foreground">
+                  {count} {count === 1 ? "exercise" : "exercises"}
+                </span>
+                {kind && (
+                  <span
+                    className="day-tag ml-auto"
+                    style={{ "--tint": `linear-gradient(100deg, ${(tints.length > 1 ? tints : [tints[0], tints[0]]).join(", ")})` } as React.CSSProperties}
+                  >
+                    {kind}
+                  </span>
+                )}
+              </h2>
+              <LogList logs={logs} title="exercise" />
+            </section>
+          );
+        })}
+        </div>
+        {groups.length > days && (
+          <button type="button" className="chip self-center bg-muted/60" onClick={() => setDays(days + 14)}>
+            Show older
+          </button>
         )}
-
-        {/* Edit Dialog */}
-        <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-          <DialogContent className="enhanced-dialog-content">
-            <form onSubmit={handleEditSubmit}>
-              <div className="enhanced-dialog-header">
-                <DialogTitle className="enhanced-dialog-title">
-                  Edit Exercise Log
-                </DialogTitle>
-                <DialogDescription className="enhanced-dialog-description">
-                  Update the weight or note for this exercise entry.
-                </DialogDescription>
-              </div>
-
-              <div className="enhanced-form-group">
-                <label htmlFor="weight" className="enhanced-label">
-                  Weight (lbs)
-                </label>
-                <input
-                  id="weight"
-                  name="weight"
-                  type="number"
-                  step="0.5"
-                  min="0"
-                  value={editForm.weight}
-                  onChange={handleEditChange}
-                  className="enhanced-input"
-                  required
-                />
-              </div>
-
-              <div className="enhanced-form-group">
-                <label htmlFor="note" className="enhanced-label">
-                  Note (optional)
-                </label>
-                <textarea
-                  id="note"
-                  name="note"
-                  value={editForm.note}
-                  onChange={handleEditChange}
-                  placeholder="Add a note about this workout..."
-                  rows={3}
-                  className="enhanced-textarea"
-                />
-              </div>
-
-              {editLog && (
-                <div className="enhanced-form-group">
-                  <label className="enhanced-label">Date & Time</label>
-                  <div className="enhanced-info-display">
-                    {format(
-                      new Date(editLog.timestamp),
-                      "EEEE, MMMM d, yyyy 'at' h:mm a",
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <div className="enhanced-dialog-footer">
-                <button
-                  type="button"
-                  onClick={() => setEditDialogOpen(false)}
-                  className="enhanced-button-secondary"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="enhanced-button-primary"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? (
-                    <div className="flex items-center gap-2">
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Updating...
-                    </div>
-                  ) : (
-                    "Update Log"
-                  )}
-                </button>
-              </div>
-            </form>
-          </DialogContent>
-        </Dialog>
       </div>
     </Layout>
   );
-};
-
-export default History;
+}

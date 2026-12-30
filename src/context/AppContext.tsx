@@ -1,5 +1,11 @@
 import { supabase } from "@/integrations/supabase/client";
-import { deleteRow, getLogs, getRows, saveRow } from "@/lib/app-data";
+import {
+  deleteRow,
+  getLogs,
+  getRows,
+  insertLogs,
+  saveRow,
+} from "@/lib/app-data";
 import { DEMO_DATA_EVENT } from "@/lib/demo-store";
 import type { Category, Exercise, ExerciseLog } from "@/types";
 import { useQueryClient } from "@tanstack/react-query";
@@ -13,11 +19,24 @@ import {
 } from "react";
 import { useAuth } from "./AuthContext";
 
+export type NewLog = Pick<
+  ExerciseLog,
+  "exerciseId" | "weight" | "note" | "sets" | "reps"
+>;
+
+// Only send sets/reps when they have a value, so plain logs keep working on a
+// database that doesn't have those columns yet.
+const setsReps = ({ sets, reps }: Pick<ExerciseLog, "sets" | "reps">) => ({
+  ...(sets ? { sets } : {}),
+  ...(reps ? { reps } : {}),
+});
+
 export interface AppContextType {
   categories: Category[];
   exercises: Exercise[];
   exerciseLogs: ExerciseLog[];
   addExerciseLog: (log: Omit<ExerciseLog, "id" | "timestamp">) => Promise<void>;
+  addExerciseLogs: (logs: NewLog[]) => Promise<void>;
   updateExerciseLog: (log: ExerciseLog) => Promise<void>;
   deleteExerciseLog: (id: string) => Promise<void>;
   selectedCategory: Category | null;
@@ -87,6 +106,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           weight: row.weight,
           timestamp: row.timestamp,
           note: row.note,
+          sets: row.sets,
+          reps: row.reps,
         })),
       );
       setError(null);
@@ -161,7 +182,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const afterMutation = async (result: {
     error: { message: string } | null;
   }) => {
-    if (result.error) throw new Error(result.error.message);
+    if (result.error)
+      throw new Error(
+        /\b(sets|reps)\b.*column|column.*\b(sets|reps)\b/i.test(
+          result.error.message,
+        )
+          ? "Your database can't store sets and reps yet. Run supabase/migrations/001_add_sets_reps_to_exercise_logs.sql, or clear those fields."
+          : result.error.message,
+      );
     await refreshData();
     void queryClient.invalidateQueries({ queryKey: ["community"] });
   };
@@ -173,17 +201,43 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         exercise_id: log.exerciseId,
         weight: log.weight,
         note: log.note,
+        ...setsReps(log),
       }),
+    );
+  };
+  const addExerciseLogs = async (logs: NewLog[]) => {
+    const id = requireUser();
+    await afterMutation(
+      await insertLogs(
+        logs.map((log) => ({
+          user_id: id,
+          exercise_id: log.exerciseId,
+          weight: log.weight,
+          note: log.note || null,
+          ...setsReps(log),
+        })),
+      ),
     );
   };
   const updateExerciseLog = async (log: ExerciseLog) => {
     requireUser();
-    if (!exerciseLogs.some((item) => item.id === log.id))
-      throw new Error("This workout no longer exists.");
+    const existing = exerciseLogs.find((item) => item.id === log.id);
+    if (!existing) throw new Error("This workout no longer exists.");
     await afterMutation(
       await saveRow(
         "exercise_logs",
-        { exercise_id: log.exerciseId, weight: log.weight, note: log.note },
+        {
+          exercise_id: log.exerciseId,
+          weight: log.weight,
+          note: log.note,
+          // null clears a value; untouched fields are left out of the request
+          ...((log.sets ?? null) !== (existing.sets ?? null)
+            ? { sets: log.sets ?? null }
+            : {}),
+          ...((log.reps ?? null) !== (existing.reps ?? null)
+            ? { reps: log.reps ?? null }
+            : {}),
+        },
         log.id,
       ),
     );
@@ -201,6 +255,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         exercises,
         exerciseLogs,
         addExerciseLog,
+        addExerciseLogs,
         updateExerciseLog,
         deleteExerciseLog,
         selectedCategory,

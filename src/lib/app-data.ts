@@ -149,3 +149,29 @@ export async function deleteRow(
   const { error } = await supabase.from(table).delete().eq("id", id);
   return { data: null, error };
 }
+
+/** Several logs in one request, so a workout saves completely or not at all. */
+export async function insertLogs(
+  rows: Database["public"]["Tables"]["exercise_logs"]["Insert"][],
+): Promise<Result<null>> {
+  if (isDemoActive())
+    return localResult(() => {
+      const data = readDemoData();
+      const timestamp = new Date().toISOString();
+      data.exercise_logs.push(
+        ...rows.map(
+          (row) =>
+            ({
+              note: null,
+              timestamp,
+              ...row,
+              id: crypto.randomUUID(),
+            }) as Row<"exercise_logs">,
+        ),
+      );
+      writeDemoData(data);
+      return null;
+    });
+  const { error } = await supabase.from("exercise_logs").insert(rows);
+  return { data: null, error };
+}

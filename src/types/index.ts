@@ -25,6 +25,8 @@ export interface ExerciseLog {
   weight: number;
   timestamp: string;
   note?: string;
+  sets?: number | null;
+  reps?: number | null;
   weightUnit?: string; // Added to track the unit used
 }
 

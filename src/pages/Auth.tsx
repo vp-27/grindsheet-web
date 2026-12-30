@@ -1,14 +1,7 @@
+import SlidingPill from "@/components/ui/sliding-pill";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Eye,
-  EyeOff,
-  Loader2,
-  Play,
-  CheckCircle2,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeSlash as EyeOff, CircleNotch as Loader2, Play, CheckCircle as CheckCircle2 } from "@phosphor-icons/react";
 import { useAuth } from "@/context/AuthContext";
 
 type Mode = "login" | "signup" | "forgot";
@@ -188,6 +181,7 @@ export default function Auth() {
           </header>
           {!recovery && mode !== "forgot" && (
             <div className="auth-switch" aria-label="Account access">
+              <SlidingPill id="auth" className="sliding-pill--raised" />
               <button
                 type="button"
                 aria-pressed={mode === "login"}
@@ -291,7 +285,7 @@ export default function Auth() {
                 )}
                 <button
                   type="submit"
-                  className="auth-primary"
+                  className="auth-primary ember"
                   disabled={busy || loading || !!notice}
                 >
                   {busy ? (

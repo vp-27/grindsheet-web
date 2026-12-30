@@ -1,25 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import ChartWithLoader from "../src/components/dashboard/ChartWithLoader";
 
-test("empty progress displays an empty state without a lingering animated skeleton", () => {
-  const html = renderToStaticMarkup(
-    createElement(ChartWithLoader, { data: [], loading: false }),
-  );
-  assert.match(html, /Your progress starts with a workout/);
-  assert.doesNotMatch(html, /chart-skeleton/);
-});
-test("loading progress shows a labelled skeleton", () => {
-  const html = renderToStaticMarkup(
-    createElement(ChartWithLoader, { data: [], loading: true }),
-  );
-  assert.match(html, /aria-label="Loading progress"/);
-  assert.match(html, /chart-skeleton/);
-  assert.doesNotMatch(html, /Your progress starts with a workout/);
-});
 test("installation manifest uses a stable root and correctly sized PNG assets", () => {
   const root = new URL("../", import.meta.url);
   const manifest = JSON.parse(

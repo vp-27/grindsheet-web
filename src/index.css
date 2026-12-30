@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
+    --background: 30 25% 96%;
     --foreground: 222.2 84% 4.9%;
 
     --card: 0 0% 100%;
@@ -13,8 +13,8 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
 
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 14 88% 48%;
+    --primary-foreground: 0 0% 100%;
 
     --secondary: 240 5.9% 10%;
     --secondary-foreground: 210 40% 98%;
@@ -30,39 +30,39 @@
 
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 240 5.9% 10%;
+    --ring: 16 90% 52%;
 
     --radius: 0.75rem;
-    --brand: 173 80% 27%;
+    --brand: 14 85% 44%;
     --brand-foreground: 0 0% 100%;
 
     /* Glass effect variables for light mode */
     --glass-card: 255 255 255 / 0.7;
     --glass-border: 255 255 255 / 0.2;
 
-    --icon: 152 100% 40%; /* Main accent green for icons */
+    --icon: 16 100% 56%; /* Main accent green for icons */
     --icon-muted: 215.4 16.3% 46.9%; /* Muted icon color */
   }
 
   .dark {
-    --brand: 172 66% 45%;
+    --brand: 18 100% 62%;
     --brand-foreground: 0 0% 4%;
-    --background: 0 0% 0%;
+    --background: 20 14% 3%;
     --foreground: 210 40% 98%;
 
-    --card: 0 0% 0%;
+    --card: 20 6% 9%;
     --card-foreground: 210 40% 98%;
 
-    --popover: 0 0% 0%;
+    --popover: 20 6% 9%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 240 5.9% 10%;
+    --primary: 16 100% 57%;
+    --primary-foreground: 0 0% 100%;
 
     --secondary: 210 40% 98%;
     --secondary-foreground: 240 5.9% 10%;
 
-    --muted: 240 3.7% 15.9%;
+    --muted: 20 5% 15%;
     --muted-foreground: 215 20.2% 65.1%;
 
     --accent: 210 40% 98%;
@@ -71,11 +71,11 @@
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 210 40% 98%;
+    --border: 20 6% 17%;
+    --input: 20 6% 19%;
+    --ring: 16 100% 60%;
 
-    --icon: 152 100% 40%; /* Main accent green for icons in dark mode */
+    --icon: 16 100% 60%; /* Main accent green for icons in dark mode */
     --icon-muted: 215 20.2% 65.1%; /* Muted icon color in dark mode */
   }
 }

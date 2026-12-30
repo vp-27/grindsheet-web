@@ -1,3 +1,4 @@
+import { IconContext } from "@phosphor-icons/react";
 import { lazy, Suspense, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -21,7 +22,6 @@ const Dashboard = lazy(() => import("@/pages/Dashboard"));
 const History = lazy(() => import("@/pages/History"));
 const ExerciseDetail = lazy(() => import("@/pages/ExerciseDetail"));
 const Tournament = lazy(() => import("@/pages/Tournament"));
-const PRRecords = lazy(() => import("@/pages/PRRecords"));
 const Settings = lazy(() => import("@/pages/Settings"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const queryClient = new QueryClient({
@@ -88,14 +88,7 @@ function AppRoutes() {
                 </Protected>
               }
             />
-            <Route
-              path="/pr-records"
-              element={
-                <Protected>
-                  <PRRecords />
-                </Protected>
-              }
-            />
+            <Route path="/pr-records" element={<Navigate to="/tournament" replace />} />
             <Route
               path="/settings"
               element={
@@ -111,8 +104,12 @@ function AppRoutes() {
     </>
   );
 }
+// SF Symbols on iOS are medium-heavy; match that everywhere
+const ICONS = { weight: "bold" } as const;
+
 export default function App() {
   return (
+    <IconContext.Provider value={ICONS}>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter
         future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
@@ -127,5 +124,6 @@ export default function App() {
         </TooltipProvider>
       </BrowserRouter>
     </QueryClientProvider>
+    </IconContext.Provider>
   );
 }

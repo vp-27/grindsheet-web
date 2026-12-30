@@ -38,6 +38,8 @@ export type Database = {
           exercise_id: string | null
           id: string
           note: string | null
+          reps?: number | null
+          sets?: number | null
           timestamp: string
           user_id: string | null
           weight: number
@@ -46,6 +48,8 @@ export type Database = {
           exercise_id?: string | null
           id?: string
           note?: string | null
+          reps?: number | null
+          sets?: number | null
           timestamp?: string
           user_id?: string | null
           weight: number
@@ -54,6 +58,8 @@ export type Database = {
           exercise_id?: string | null
           id?: string
           note?: string | null
+          reps?: number | null
+          sets?: number | null
           timestamp?: string
           user_id?: string | null
           weight?: number
